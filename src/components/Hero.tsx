@@ -23,11 +23,11 @@ export function Hero() {
       {/* studio floor: a single soft tone behind the model, nothing else */}
       <div
         aria-hidden
-        className="absolute inset-y-0 right-0 -z-10 w-full bg-[radial-gradient(60%_55%_at_70%_52%,#f1f4f7_0%,#ffffff_70%)] lg:w-[68%]"
+        className="absolute inset-y-0 right-0 -z-10 w-full bg-[radial-gradient(60%_55%_at_70%_52%,var(--glow)_0%,var(--surface)_70%)] lg:w-[68%]"
       />
       <div className="frame grid min-h-[100svh] items-center gap-x-8 pb-10 pt-28 lg:grid-cols-12 lg:pb-16 lg:pt-24">
         <div className="lg:col-span-5">
-          <p className="rise text-[0.75rem] font-medium uppercase tracking-[0.18em] text-blue" style={{ "--i": 0 } as React.CSSProperties}>
+          <p className="rise text-[0.75rem] font-medium uppercase tracking-[0.18em] text-accent" style={{ "--i": 0 } as React.CSSProperties}>
             Cardiovascular suturing practice
           </p>
           <h1 className="h-display rise mt-5" style={{ "--i": 1 } as React.CSSProperties}>
@@ -59,7 +59,9 @@ export function Hero() {
                 width={1024}
                 height={1024}
                 eager
-                className="h-[86%] w-auto object-contain mix-blend-multiply"
+                cutout
+                className="h-[86%] w-auto object-contain"
+                lightClassName="mix-blend-multiply"
               />
             }
           />

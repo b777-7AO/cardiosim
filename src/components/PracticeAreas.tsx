@@ -26,6 +26,7 @@ export function PracticeAreas() {
             alt="Front of the CardioSim model with four numbered practice areas"
             width={1024}
             height={1024}
+            cutout
             className="h-auto w-full"
           />
           {sutureMarkers.map((m, i) => {
@@ -38,7 +39,7 @@ export function PracticeAreas() {
                 onClick={() => show(m.id)}
                 aria-label={`Show ${m.name} in the 3D view`}
                 style={{ left: `${at[0]}%`, top: `${at[1]}%` }}
-                className="absolute grid size-7 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-blue bg-white text-[0.75rem] font-semibold tabular-nums text-blue transition-colors hover:bg-blue hover:text-white"
+                className="absolute grid size-7 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-accent bg-surface text-[0.75rem] font-semibold tabular-nums text-accent transition-colors hover:bg-blue hover:text-white"
               >
                 {i + 1}
               </button>
@@ -55,7 +56,7 @@ export function PracticeAreas() {
           <ol className="mt-10">
             {sutureMarkers.map((m, i) => (
               <li key={m.id} className="grid grid-cols-[2rem_1fr] gap-x-3 border-t border-line py-5 last:border-b">
-                <span className="mt-0.5 grid size-6 place-items-center rounded-full border border-blue text-[0.6875rem] font-semibold tabular-nums text-blue">
+                <span className="mt-0.5 grid size-6 place-items-center rounded-full border border-accent text-[0.6875rem] font-semibold tabular-nums text-accent">
                   {i + 1}
                 </span>
                 <div>
@@ -67,7 +68,7 @@ export function PracticeAreas() {
                   <button
                     type="button"
                     onClick={() => show(m.id)}
-                    className="mt-2 text-[0.8125rem] font-medium text-blue underline-offset-4 hover:underline"
+                    className="mt-2 text-[0.8125rem] font-medium text-accent underline-offset-4 hover:underline"
                   >
                     View in 3D
                   </button>

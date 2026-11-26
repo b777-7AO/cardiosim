@@ -25,7 +25,7 @@ export function QuantityStepper({
   label?: string;
 }) {
   return (
-    <div className="inline-flex h-11.5 items-center rounded-[0.625rem] border border-[#cfd7df]" role="group" aria-label={label}>
+    <div className="inline-flex h-11.5 items-center rounded-[0.625rem] border border-line-strong" role="group" aria-label={label}>
       <button
         type="button"
         aria-label="Decrease quantity"
@@ -65,12 +65,13 @@ export function Purchase() {
   return (
     <section id="order" className="border-t border-line bg-paper py-20 lg:py-28">
       <div className="frame grid items-center gap-x-8 gap-y-10 lg:grid-cols-12">
-        <figure className="grid place-items-center rounded-2xl border border-line bg-white p-6 lg:col-span-6">
+        <figure className="grid place-items-center rounded-2xl border border-line bg-surface p-6 lg:col-span-6">
           <Picture
             name="heart-hero"
             alt="CardioSim Heart Suturing Practice Model, front view"
             width={1024}
             height={1024}
+            cutout
             className="h-auto w-full max-w-[30rem]"
           />
         </figure>
@@ -89,7 +90,7 @@ export function Purchase() {
             <p className="flex items-center gap-2 text-sm text-mute">
               <span
                 aria-hidden
-                className={`size-1.5 rounded-full ${product.availability === "in_stock" ? "bg-blue" : "bg-[#b9c4ce]"}`}
+                className={`size-1.5 rounded-full ${product.availability === "in_stock" ? "bg-blue" : "bg-dash"}`}
               />
               {product.availability ? availabilityLabel[product.availability] : `Availability: ${TBC.toLowerCase()}`}
             </p>
@@ -117,7 +118,7 @@ export function Purchase() {
               <dt className="text-mute">Shipping</dt>
               <dd>
                 {product.shippingNote ?? <span className="tag">{TBC}</span>}{" "}
-                <Link href="/shipping-returns/" className="ml-1 text-blue underline-offset-4 hover:underline">
+                <Link href="/shipping-returns/" className="ml-1 text-accent underline-offset-4 hover:underline">
                   Shipping & Returns
                 </Link>
               </dd>
@@ -126,11 +127,11 @@ export function Purchase() {
               <dt className="text-mute">Product support</dt>
               <dd>
                 {contact.supportEmail ? (
-                  <a href={`mailto:${contact.supportEmail}`} className="text-blue underline-offset-4 hover:underline">
+                  <a href={`mailto:${contact.supportEmail}`} className="text-accent underline-offset-4 hover:underline">
                     {contact.supportEmail}
                   </a>
                 ) : (
-                  <Link href="/contact/" className="text-blue underline-offset-4 hover:underline">
+                  <Link href="/contact/" className="text-accent underline-offset-4 hover:underline">
                     Contact page
                   </Link>
                 )}

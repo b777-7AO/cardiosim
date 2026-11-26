@@ -103,8 +103,8 @@ export function Explorer() {
         <div
           className={
             full
-              ? "fixed inset-0 z-50 flex flex-col bg-white"
-              : "relative mt-10 flex flex-col overflow-hidden rounded-2xl border border-line bg-white lg:mt-14"
+              ? "fixed inset-0 z-50 flex flex-col bg-surface"
+              : "relative mt-10 flex flex-col overflow-hidden rounded-2xl border border-line bg-surface lg:mt-14"
           }
         >
           <div className={`relative grid lg:grid-cols-[15.5rem_1fr] ${full ? "min-h-0 flex-1 grid-rows-[1fr_auto] lg:grid-rows-1" : "lg:h-[min(84svh,50rem)]"}`}>
@@ -143,7 +143,7 @@ export function Explorer() {
             <div className={`relative order-1 lg:order-2 ${full ? "min-h-0" : "h-[62svh] min-h-[22rem] lg:h-auto"}`}>
               <div
                 aria-hidden
-                className="absolute inset-0 bg-[radial-gradient(55%_50%_at_50%_50%,#f3f5f8_0%,#ffffff_75%)]"
+                className="absolute inset-0 bg-[radial-gradient(55%_50%_at_50%_50%,var(--glow)_0%,var(--surface)_75%)]"
               />
               <LazyHeart
                 handle={heart}
@@ -174,7 +174,7 @@ export function Explorer() {
                 <aside
                   key={marker.id}
                   aria-live="polite"
-                  className={`panel-in absolute inset-x-3 bottom-[4.5rem] rounded-xl border border-line bg-white/95 p-4 backdrop-blur-sm sm:inset-x-auto sm:right-4 sm:w-[19rem] ${
+                  className={`panel-in absolute inset-x-3 bottom-[4.5rem] rounded-xl border border-line bg-surface/95 p-4 backdrop-blur-sm sm:inset-x-auto sm:right-4 sm:w-[19rem] ${
                     full ? "sm:top-20 sm:bottom-auto" : "sm:top-4 sm:bottom-auto"
                   }`}
                 >
@@ -202,7 +202,7 @@ export function Explorer() {
                       <dd>{marker.description}</dd>
                     </div>
                   </dl>
-                  <button type="button" onClick={backToFull} className="mt-3.5 text-[0.8125rem] font-medium text-blue underline-offset-4 hover:underline">
+                  <button type="button" onClick={backToFull} className="mt-3.5 text-[0.8125rem] font-medium text-accent underline-offset-4 hover:underline">
                     Back to full model
                   </button>
                 </aside>
@@ -213,7 +213,7 @@ export function Explorer() {
                 <div
                   role="toolbar"
                   aria-label="3D viewer controls"
-                  className="no-scrollbar flex max-w-full items-center gap-0.5 overflow-x-auto rounded-xl border border-line bg-white/90 p-1 backdrop-blur-sm"
+                  className="no-scrollbar flex max-w-full items-center gap-0.5 overflow-x-auto rounded-xl border border-line bg-surface/90 p-1 backdrop-blur-sm"
                 >
                   <ToolButton label="Rotate left" onClick={() => heart.current?.rotateBy(-45)}>
                     <IconRotateLeft />

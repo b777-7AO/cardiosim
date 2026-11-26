@@ -36,7 +36,7 @@ export function Intro() {
             <p className="max-w-[24rem] text-[0.8125rem] leading-relaxed text-mute">
               Studio visualisation based on photographs of the actual model.
             </p>
-            <figure className="-mt-10 w-32 overflow-hidden rounded-xl border-4 border-white sm:-mt-12 sm:w-48">
+            <figure className="-mt-10 w-32 overflow-hidden rounded-xl border-4 border-surface sm:-mt-12 sm:w-48">
               <Picture
                 name="heart-macro"
                 alt="Close-up of the red silicone surface with the white line on the front"

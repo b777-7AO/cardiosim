@@ -26,7 +26,7 @@ const policies: Record<string, Policy> = {
       {
         heading: "Product support",
         body: contact.supportEmail ? (
-          <a className="text-blue underline-offset-4 hover:underline" href={`mailto:${contact.supportEmail}`}>
+          <a className="text-accent underline-offset-4 hover:underline" href={`mailto:${contact.supportEmail}`}>
             {contact.supportEmail}
           </a>
         ) : (
@@ -110,7 +110,7 @@ export default async function PolicyPage({ params }: { params: Promise<{ slug: s
   return (
     <article className="frame pb-24 pt-36 lg:pb-32 lg:pt-44">
       <div className="max-w-[44rem]">
-        <Link href="/" className="text-sm text-blue underline-offset-4 hover:underline">
+        <Link href="/" className="text-sm text-accent underline-offset-4 hover:underline">
           Back to CardioSim
         </Link>
         <h1 className="h-section mt-6">{policy.title}</h1>

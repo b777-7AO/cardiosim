@@ -74,3 +74,14 @@ export const IconPoint = (p: P) => (
     <circle cx="12" cy="12" r="2.500" fill="currentColor" stroke="none" />
   </svg>
 );
+export const IconSun = (p: P) => (
+  <svg {...base} {...p}>
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2.500v2.500M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300l1.800 1.800M16.900 16.900l1.800 1.800M5.300 18.700l1.800-1.800M16.900 7.100l1.800-1.800" />
+  </svg>
+);
+export const IconMoon = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M20 14.500A8 8 0 0 1 9.500 4a8 8 0 1 0 10.500 10.500z" />
+  </svg>
+);

@@ -5,6 +5,7 @@
 /* eslint-disable react-hooks/immutability */
 
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
+import { useTheme } from "@/lib/theme";
 import { ContactShadows, Environment, Lightformer, useGLTF } from "@react-three/drei";
 import { Suspense, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
 import * as THREE from "three";
@@ -426,9 +427,10 @@ function Bounds({ half }: { half: THREE.Vector3 }) {
     box.dispose();
     return edges;
   }, [half]);
+  const dark = useTheme() === "dark";
   return (
     <lineSegments geometry={geo}>
-      <lineBasicMaterial color="#245A80" transparent opacity={0.55} toneMapped={false} />
+      <lineBasicMaterial color={dark ? "#7bb8e0" : "#245A80"} transparent opacity={dark ? 0.7 : 0.55} toneMapped={false} />
     </lineSegments>
   );
 }
