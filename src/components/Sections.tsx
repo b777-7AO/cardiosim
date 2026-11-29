@@ -123,8 +123,7 @@ export function Geometry() {
         </dl>
         <p className="mt-5 max-w-[44rem] text-[0.8125rem] leading-relaxed text-mute">
           Figures describe the red core as modelled. The white vessel and the white line are separate parts and are not
-          included. The core is open at the base: the 3D view and the pictures show it closed with a plate. Weight is not
-          listed because it depends on the silicone used.
+          included. Weight is not listed because it depends on the silicone used.
         </p>
       </div>
     </section>
