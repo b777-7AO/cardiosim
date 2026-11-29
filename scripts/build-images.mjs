@@ -19,13 +19,13 @@ const out = (n) => `${d}public/images/${n}`;
   console.log(JSON.stringify({ trimLeft: -trimmed.info.trimOffsetLeft, trimTop: -trimmed.info.trimOffsetTop, w: trimmed.info.width, h: trimmed.info.height, side }));
   await sharp(await square.toBuffer())
     .resize(560, 560)
-    .extend({ top: 35, bottom: 35, left: 320, right: 320, background: "#000000" })
-    .flatten({ background: "#000000" })
+    .extend({ top: 35, bottom: 35, left: 320, right: 320, background: "#ffffff" })
+    .flatten({ background: "#ffffff" })
     .jpeg({ quality: 88 })
     .toFile(out("og.jpg"));
 }
 for (const n of ["presentation", "macro"]) {
-  const img = sharp(src(n)).flatten({ background: "#000000" }).resize(1400);
+  const img = sharp(src(n)).flatten({ background: "#ffffff" }).resize(1400);
   await img.clone().webp({ quality: 84 }).toFile(out(`heart-${n}.webp`));
   await img.clone().avif({ quality: 56 }).toFile(out(`heart-${n}.avif`));
 }

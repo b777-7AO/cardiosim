@@ -32,16 +32,21 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 
 
-def mesh_obj(name, V, faces):
+def mesh_obj(name, V, faces, tint=None, recalc=True):
     me = bpy.data.meshes.new(name)
     me.from_pydata([tuple(v) for v in V], [], [tuple(int(i) for i in f) for f in faces])
     me.update()
     # The quads come out in sweep order; make every face point out of the solid.
-    bm = bmesh.new()
-    bm.from_mesh(me)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    bm.to_mesh(me)
-    bm.free()
+    if recalc:
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bm.to_mesh(me)
+        bm.free()
+    # "tint" 0..1 per vertex: 0 = outer white, 1 = warmer, glossier inside of the vessel
+    att = me.color_attributes.new("tint", "FLOAT_COLOR", "POINT")
+    t = np.zeros(len(V)) if tint is None else np.asarray(tint)
+    att.data.foreach_set("color", np.stack([t, t, t, np.ones_like(t)], -1).ravel())
     ob = bpy.data.objects.new(name, me)
     scene.collection.objects.link(ob)
     for p in me.polygons:
@@ -74,17 +79,31 @@ for p in core.data.polygons:
 log("core", len(core.data.polygons), "tris")
 
 rows = np.load(os.path.join(HERE, "groove_rows.npy"))
-Vv, Qv = parts.vessel(1100, detail=True)
-vessel_hi = mesh_obj("vessel_hi", Vv, Qv)
+Vv, Qv, tint_v = parts.vessel(1100, detail=True)
+vessel_hi = mesh_obj("vessel_hi", Vv, Qv, tint_v)
 Vl, Ql, caps = parts.white_line(rows, 28, 1)
 line_hi = mesh_obj("line_hi", Vl, list(Ql) + caps)
-log("vessel", len(Qv), "quads; line", len(Ql))
+Vc, Qc = parts.base_cap(0.5, detail=True)
+cap_hi = mesh_obj("cap_hi", Vc, Qc, recalc=False)
+log("vessel", len(Qv), "quads; line", len(Ql), "; base plate", len(Qc))
 
 m_red = flat_mat("red", RED, 0.5)
 m_white = flat_mat("white", WHITE, 0.62)
+# The inside of the vessel is a warmer white (it picks up the red around it).
+WHITE_IN = (0.89, 0.76, 0.70, 1)
+_nt = m_white.node_tree
+_att = _nt.nodes.new("ShaderNodeAttribute")
+_att.attribute_name = "tint"
+_mix = _nt.nodes.new("ShaderNodeMix")
+_mix.data_type = "RGBA"
+_mix.inputs["A"].default_value = WHITE
+_mix.inputs["B"].default_value = WHITE_IN
+_nt.links.new(_att.outputs["Fac"], _mix.inputs["Factor"])
+_nt.links.new(_mix.outputs["Result"], _nt.nodes["Principled BSDF"].inputs["Base Color"])
 core.data.materials.append(m_red)
 vessel_hi.data.materials.append(m_white)
 line_hi.data.materials.append(m_white)
+cap_hi.data.materials.append(m_red)
 
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "heart-hi.blend"))
 log("saved heart-hi.blend")
@@ -109,7 +128,7 @@ bpy.ops.mesh.quads_convert_to_tris()
 bpy.ops.object.mode_set(mode="OBJECT")
 log("decimated to", len(lo.data.polygons))
 
-Vv2, Qv2 = parts.vessel(112, detail=False)
+Vv2, Qv2, _ = parts.vessel(144, detail=False)
 vessel_lo = mesh_obj("vessel_lo", Vv2, Qv2)
 Vl2, Ql2, caps2 = parts.white_line(rows, 10, 6)
 line_lo = mesh_obj("line_lo", Vl2, list(Ql2) + caps2)
@@ -180,10 +199,12 @@ cav = lo.data.attributes.new("cav", "INT", "FACE")
 cav.data.foreach_set("value", inner.astype(np.int32))
 unwrap(lo, ~inner, smooth=60)
 unwrap(lo, inner, smooth=60)
-for o in (vessel_lo, line_lo):
+Vc2, Qc2 = parts.base_cap(2.5, detail=False)
+cap_lo = mesh_obj("cap_lo", Vc2, Qc2, recalc=False)
+for o in (vessel_lo, line_lo, cap_lo):
     o.data.uv_layers.new(name="UVMap")
     unwrap(o)
-only(vessel_lo, line_lo, lo)
+only(vessel_lo, line_lo, cap_lo, lo)
 bpy.ops.object.join()
 lo = bpy.context.active_object
 only(lo)
@@ -209,8 +230,11 @@ bpy.ops.object.mode_set(mode="OBJECT")
 log("uv packed; faces", len(lo.data.polygons))
 uvb = np.empty(len(lo.data.loops) * 2, np.float64)
 lo.data.uv_layers.active.data.foreach_get("uv", uvb)
-t = uvb.reshape(-1, 3, 2)
-cover = np.abs(np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])).sum() / 2
+uvb = uvb.reshape(-1, 2)
+cover = 0.0
+for p in lo.data.polygons:  # shoelace area per face (triangles and quads)
+    q = uvb[p.loop_start:p.loop_start + p.loop_total]
+    cover += abs(np.dot(q[:, 0], np.roll(q[:, 1], -1)) - np.dot(q[:, 1], np.roll(q[:, 0], -1))) / 2
 log("uv coverage of the atlas: %.0f %%" % (cover * 100))
 if "--uv-only" in argv:
     sys.exit(0)
@@ -246,7 +270,7 @@ def bake(kind, name, samples, colourspace, **kw):
     node.image = img
     nt.nodes.active = node
     scene.cycles.samples = samples
-    only(core, vessel_hi, line_hi, lo)
+    only(core, vessel_hi, line_hi, cap_hi, lo)
     bpy.ops.object.bake(type=kind, **kw)
     img.filepath_raw = os.path.join(OUT, name + ".png")
     img.file_format = "PNG"

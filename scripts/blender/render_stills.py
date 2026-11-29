@@ -41,8 +41,27 @@ def silicone(name, colour, rough, radius, sss=1.0):
 
 
 red = silicone("silicone_red", (0.80, 0.012, 0.014, 1), 0.42, (5.0, 0.7, 0.35))
-white = silicone("silicone_white", (0.90, 0.875, 0.83, 1), 0.5, (3.0, 2.6, 2.2))
-for ob, m in ((core, red), (vessel, white), (line, white)):
+white = silicone("silicone_white", (0.78, 0.765, 0.735, 1), 0.5, (3.0, 2.6, 2.2))
+# Vessel: outside matte white, inside warmer and glossy (mesh attribute "tint").
+vwhite = silicone("silicone_vessel", (0.70, 0.69, 0.665, 1), 0.66, (2.2, 1.9, 1.6))
+_nt = vwhite.node_tree
+_b = _nt.nodes["Principled BSDF"]
+_att = _nt.nodes.new("ShaderNodeAttribute")
+_att.attribute_name = "tint"
+_mix = _nt.nodes.new("ShaderNodeMix")
+_mix.data_type = "RGBA"
+_mix.inputs["A"].default_value = (0.70, 0.69, 0.665, 1)  # below paper white so the lamps do not clip it
+_mix.inputs["B"].default_value = (0.74, 0.63, 0.58, 1)
+_nt.links.new(_att.outputs["Fac"], _mix.inputs["Factor"])
+_nt.links.new(_mix.outputs["Result"], _b.inputs["Base Color"])
+_ramp = _nt.nodes.new("ShaderNodeMapRange")
+_ramp.inputs["To Min"].default_value = 0.62
+_ramp.inputs["To Max"].default_value = 0.3
+_nt.links.new(_att.outputs["Fac"], _ramp.inputs["Value"])
+_nt.links.new(_ramp.outputs["Result"], _b.inputs["Roughness"])
+_b.inputs["Coat Weight"].default_value = 0.0
+cap = bpy.data.objects["cap_hi"]
+for ob, m in ((core, red), (vessel, vwhite), (line, white), (cap, red)):
     ob.data.materials.clear()
     ob.data.materials.append(m)
 
@@ -66,7 +85,9 @@ scene.render.image_settings.color_mode = "RGBA"
 
 world = bpy.data.worlds.new("w")
 world.use_nodes = True
-world.node_tree.nodes["Background"].inputs[0].default_value = (0.0015, 0.0016, 0.0019, 1)
+# Dim room: the lamps do the modelling, so the white parts keep their shading
+# and stay readable on the white page (every still is rendered transparent).
+world.node_tree.nodes["Background"].inputs[0].default_value = (0.05, 0.052, 0.056, 1)
 world.node_tree.nodes["Background"].inputs[1].default_value = 1.0
 scene.world = world
 
@@ -124,16 +145,18 @@ def set_floor(on):
         m = bpy.data.materials.new("floor")
         m.use_nodes = True
         b = m.node_tree.nodes["Principled BSDF"]
-        b.inputs["Base Color"].default_value = (0.006, 0.006, 0.007, 1)
-        b.inputs["Roughness"].default_value = 0.16
+        b.inputs["Base Color"].default_value = (0.8, 0.8, 0.8, 1)
+        b.inputs["Roughness"].default_value = 0.5
         floor.data.materials.append(m)
+        # Only the shadow is kept; the picture is put on white afterwards.
+        floor.is_shadow_catcher = True
     if floor:
         floor.hide_render = not on
 
 
 # Practice-area points on the model, in CAD millimetres.
 POINTS = {
-    "central-vessel": Vector((-17.2, -27.6, 62.0)),
+    "central-vessel": Vector((-17.2, -28.6, 64.0)),
     "front-line": Vector((3.4, -66.0, -6.0)),
     "front-surface": Vector((-30.0, -78.0, -22.0)),
     "top-vessel": Vector((-45.5, -4.0, 66.0)),
@@ -143,9 +166,9 @@ STILLS = {
     # name: (az, el, dist, target offset, lens, (w, h), transparent, floor)
     "hero": (-13, 13, 445, (0, 0, 0), 85, (1600, 1600), True, False),
     "back": (170, 12, 445, (0, 0, 0), 85, (1600, 1600), True, False),
-    "presentation": (-24, 9, 520, (18, 0, 2), 70, (1752, 1320), False, True),
-    "macro": (22, 4, 250, (22, -30, -14), 100, (1752, 1320), False, False),
-    "top": (-6, 58, 470, (0, 10, 28), 100, (1752, 1320), False, False),
+    "presentation": (-24, 9, 520, (18, 0, 2), 70, (1752, 1320), True, True),
+    "macro": (22, 4, 250, (22, -30, -14), 100, (1752, 1320), True, False),
+    "top": (-6, 58, 470, (0, 10, 28), 100, (1752, 1320), True, False),
 }
 
 points_out = {}
@@ -156,9 +179,9 @@ for name, (az, el, dist, off, lens, (w, h), transparent, with_floor) in STILLS.i
     target = CENTRE + Vector(off)
     aim(az, el, dist, target, lens)
     # key from the upper left, soft fill from the right, cool rim from behind
-    area(az - 42, 46, 700, 520, 4.6e6, (1, 0.985, 0.97), target)
-    area(az + 58, 12, 800, 620, 1.1e6, (0.97, 0.985, 1), target)
-    area(az + 165, 38, 700, 380, 3.2e6, (0.94, 0.97, 1), target)
+    area(az - 42, 46, 700, 520, 4.4e6, (1, 0.985, 0.97), target)
+    area(az + 58, 12, 800, 620, 1.3e6, (0.97, 0.985, 1), target)
+    area(az + 165, 38, 700, 380, 2.6e6, (0.94, 0.97, 1), target)
     area(az, 84, 700, 600, 0.9e6, (1, 1, 1), target)
     set_floor(with_floor)
     scene.render.film_transparent = transparent

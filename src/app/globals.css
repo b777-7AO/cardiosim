@@ -1,22 +1,23 @@
 @import "tailwindcss";
 
-/* Colour tokens: one dark theme. */
+/* Colour tokens: one light theme. */
 :root {
-  color-scheme: dark;
-  --surface: #000000;
-  --raised: #0b0d10;
-  --paper: #0a0c0e;
-  --glow: #171b20;
-  --ink: #f2f4f6;
-  --ink-hover: #ffffff;
-  --mute: #98a2ad;
-  --line: #1e242a;
-  --line-strong: #363f48;
-  --dash: #4b5560;
-  --blue: #2c6a96;
-  --accent: #7bb8e0;
-  --backdrop: rgb(0 0 0 / 0.62);
+  color-scheme: light;
+  --surface: #ffffff;
+  --raised: #ffffff;
+  --paper: #f8fafc;
+  --glow: #f1f4f7;
+  --ink: #17212b;
+  --ink-hover: #0d151c;
+  --mute: #66727f;
+  --line: #e7ecf1;
+  --line-strong: #cfd7df;
+  --dash: #b9c4ce;
+  --blue: #245a80;
+  --accent: #245a80;
+  --backdrop: rgb(23 33 43 / 0.28);
 }
+
 @theme inline {
   --color-white: #ffffff;
   --color-surface: var(--surface);

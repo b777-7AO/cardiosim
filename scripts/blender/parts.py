@@ -7,15 +7,15 @@ Measured from creative/models/stl/JulianTestHerz.stl:
   top opening  centre (-17.18, -7.71), radius 19.65, lip top z = 53
   stub tops    z = 69.4 and 70.5
   front groove 78.5 long, about 2.5 wide (rows in groove_rows.npy)
-The vessel's wall thickness and height above the lip are read off the product
+The vessel's wall thickness, height and surface are read off the product
 photographs, not measured.
 """
 import numpy as np
 
 LIP = dict(cx=-17.1778, cy=-7.7079, R=19.654, z=53.0)
-VESSEL_TOP = 68.6
+VESSEL_TOP = 73.0     # just above the taller stub (70.5), as in the photographs
 VESSEL_BOTTOM = 39.0
-VESSEL_WALL = 4.3
+VESSEL_WALL = 2.9     # thin, uneven lip: about 2.3 to 3.4 in the photographs
 
 
 def _hash(ix, iy, seed):
@@ -40,75 +40,110 @@ def vnoise(u, v, period_u, seed=0):
 
 
 def vessel(n_around, detail=True):
-    """Hollow tube. Returns (verts, quads). `detail` adds the cast surface."""
-    R = LIP["R"] + 0.12  # a touch over the opening so it seats without a gap
-    Ri = R - VESSEL_WALL
-    fil = 1.15
-    # profile, anticlockwise from the outside bottom over the rim to the inside bottom
-    prof = []
-    step = 0.11 if detail else 2.4
-    for z in np.arange(VESSEL_BOTTOM, VESSEL_TOP - fil, step):
-        prof.append((R, z, 1.0, 0.0, 0))
-    arc = 9 if detail else 3
-    for k in range(arc + 1):
-        a = np.pi / 2 * k / arc
-        prof.append((R - fil + fil * np.cos(a), VESSEL_TOP - fil + fil * np.sin(a), np.cos(a), np.sin(a), 1))
-    flat = int((R - Ri - 2 * fil) / (0.12 if detail else 1.0)) + 1
-    for k in range(1, flat):
-        prof.append((R - fil - (R - Ri - 2 * fil) * k / flat, VESSEL_TOP, 0.0, 1.0, 1))
-    for k in range(arc + 1):
-        a = np.pi / 2 + np.pi / 2 * k / arc
-        prof.append((Ri + fil + fil * np.cos(a), VESSEL_TOP - fil + fil * np.sin(a), np.cos(a), np.sin(a), 1))
-    for z in np.arange(VESSEL_TOP - fil - step, VESSEL_BOTTOM - 1e-6, -step):
-        prof.append((Ri, z, -1.0, 0.0, 2))
-    prof = np.array(prof)
-    m = len(prof)
-    th = np.linspace(0, 2 * np.pi, n_around, endpoint=False)
-    T, P = np.meshgrid(th, np.arange(m), indexing="xy")  # rows = profile, cols = angle
-    r = prof[P, 0]
-    z = prof[P, 1]
-    nr = prof[P, 2]
-    nz = prof[P, 3]
-    zone = prof[P, 4]
-    arc_mm = T * R  # distance round the tube
+    """
+    Hollow white tube, modelled on the product photographs: a hand-cast piece,
+    slightly barrel-shaped above the seat, with a thin uneven lip, a wall of
+    wavy horizontal strands on the outside and a smooth, glossy inside.
 
-    # Shape of a hand-cast tube: slightly out of round, a wavy rim, soft lumps.
-    lump = 0.62 * vnoise(T / (2 * np.pi) * 7, z / 12.0, 7, 3) + 0.3 * vnoise(T / (2 * np.pi) * 19, z / 5.0, 19, 5)
-    rim_wave = 1.0 * vnoise(T / (2 * np.pi) * 6, 0 * z, 6, 11) + 0.45 * vnoise(T / (2 * np.pi) * 17, 0 * z, 17, 13)
-    top_w = np.clip((z - (VESSEL_TOP - 6)) / 6, 0, 1) ** 2
-    d = lump * np.where(zone == 2, 0.5, 1.0)
-    dz = rim_wave * top_w
+    Returns (verts, quads, inner) where `inner` is 0 on the outside and 1 on
+    the inside of the tube (used to tint and gloss the inner surface).
+    `detail=False` gives the same overall shape without the fine surface.
+    """
+    R0 = LIP["R"] + 0.12  # a touch over the opening so it seats without a gap
+    zl = LIP["z"]
+    n_out = 560 if detail else 26
+    n_rim = 40 if detail else 8
+    n_in = 300 if detail else 16
+    th = np.linspace(0, 2 * np.pi, n_around, endpoint=False)
+    U = th / (2 * np.pi)
+
+    def ring(nu):  # integer number of noise cells round the tube
+        return max(3, int(round(nu)))
+
+    circ = 2 * np.pi * R0
+    # Per-angle properties of the cast: wall thickness, rim height, tilt of the top.
+    wall = VESSEL_WALL + 0.9 * vnoise(U * 5, 0 * U, 5, 41) + 0.35 * vnoise(U * 13, 0 * U, 13, 43)
+    top = VESSEL_TOP + 0.55 * np.cos(th - 0.6) + 1.0 * vnoise(U * 6, 0 * U, 6, 11) + 0.4 * vnoise(U * 17, 0 * U, 17, 13)
+
+    def outer_radius(z, T):
+        u = T / (2 * np.pi)
+        h = np.clip((z - zl) / (VESSEL_TOP - zl), 0, 1)
+        barrel = 1.15 * np.sin(np.pi * h) ** 0.8          # widest about half way up
+        flare = 0.35 * h ** 3                               # lip opens very slightly
+        lump = 0.6 * vnoise(u * 7, z / 12.0, 7, 3) + 0.3 * vnoise(u * 19, z / 5.0, 19, 5)
+        return R0 + (barrel + flare + lump * (0.25 + 0.75 * h))
+
+    rows = []  # each row: (r, z, nr, nz, zone) arrays over the angle
+    # outside wall, bottom to just under the lip
+    for k in range(n_out):
+        f = k / (n_out - 1)
+        z = VESSEL_BOTTOM + (top - wall / 2 - VESSEL_BOTTOM) * f
+        rows.append((outer_radius(z, th), z * np.ones_like(th), np.ones_like(th), np.zeros_like(th), np.zeros_like(th)))
+    # rounded lip: half circle of radius wall / 2
+    zc = top - wall / 2
+    rc = outer_radius(zc, th) - wall / 2
+    for k in range(1, n_rim):
+        a = np.pi * k / n_rim
+        rows.append((rc + wall / 2 * np.cos(a), zc + wall / 2 * np.sin(a), np.full_like(th, np.cos(a)), np.full_like(th, np.sin(a)), np.full_like(th, 0.5)))
+    # inside wall, back down (smoother: its own soft folds)
+    for k in range(n_in):
+        f = k / (n_in - 1)
+        z = zc + (VESSEL_BOTTOM - zc) * f
+        fold = 0.3 * vnoise(U * 6, z / 7.0, 6, 51) + 0.15 * vnoise(U * 15, z / 3.5, 15, 53)
+        rows.append((outer_radius(z, th) - wall + fold, z, -np.ones_like(th), np.zeros_like(th), np.ones_like(th)))
+    r = np.array([x[0] for x in rows])
+    z = np.array([x[1] for x in rows])
+    nr = np.array([x[2] for x in rows])
+    nz = np.array([x[3] for x in rows])
+    zone = np.array([x[4] for x in rows])
+    T = np.broadcast_to(th, r.shape)
+    Uu = T / (2 * np.pi)
+
     if detail:
-        # Fine horizontal ribbing of the cast wall, drifting a little round the tube.
-        drift = 0.5 * vnoise(T / (2 * np.pi) * 13, z / 9.0, 13, 17)
-        ribs = np.sin(2 * np.pi * (z + drift) / 0.62)
-        ribs2 = np.sin(2 * np.pi * (z + 1.7 * drift) / 1.9 + 1.3)
-        rib_amp = np.where(zone == 0, 0.085, np.where(zone == 2, 0.03, 0.0))
-        d = d + rib_amp * (0.7 * ribs + 0.45 * ribs2)
-        # Pebbled grain like the core, strongest on the rim.
-        nu = int(2 * np.pi * R / 0.9)
-        grain = vnoise(T / (2 * np.pi) * nu, z / 0.9 + prof[P, 0] * 1.1, nu, 23)
-        nu2 = int(2 * np.pi * R / 0.38)
-        grain2 = vnoise(T / (2 * np.pi) * nu2, z / 0.38 + prof[P, 0] * 2.6, nu2, 29)
-        d = d + np.where(zone == 1, 0.2, 0.07) * grain + np.where(zone == 1, 0.1, 0.04) * grain2
-        # A few shallow drag marks running down the outside.
-        nd = 61
-        drag = np.clip(vnoise(T / (2 * np.pi) * nd, z / 30.0, nd, 31) - 0.32, 0, 1)
-        d = d - np.where(zone == 0, 0.9, 0.0) * drag
-    rr = r + nr * d
-    zz = z + nz * d + dz
-    x = LIP["cx"] + rr * np.cos(T)
-    y = LIP["cy"] + rr * np.sin(T)
-    V = np.stack([x, y, zz], -1).reshape(-1, 3)
+        d = np.zeros_like(r)
+        outside = zone < 0.25
+        rim = (zone > 0.25) & (zone < 0.75)
+        inside = zone > 0.75
+        # Strands: long round the tube, short up the wall, wandering a little.
+        wander = 1.4 * vnoise(Uu * 9, z / 16.0, 9, 17) + 0.6 * vnoise(Uu * 23, z / 7.0, 23, 19)
+        zz_ = z + wander
+        strands = (
+            0.30 * vnoise(Uu * ring(circ / 16), zz_ / 1.5, ring(circ / 16), 61)
+            + 0.17 * vnoise(Uu * ring(circ / 9), zz_ / 0.7, ring(circ / 9), 63)
+            + 0.09 * vnoise(Uu * ring(circ / 5), zz_ / 0.34, ring(circ / 5), 65)
+            + 0.04 * vnoise(Uu * ring(circ / 2.2), zz_ / 0.17, ring(circ / 2.2), 67)
+        )
+        # Patches where the strands are pressed flat, as on the real piece.
+        press = np.clip(0.55 + 1.6 * vnoise(Uu * 6, z / 9.0, 6, 71), 0.15, 1.0)
+        grain = 0.035 * vnoise(Uu * ring(circ / 0.5), z / 0.5, ring(circ / 0.5), 23)
+        d = np.where(outside, strands * press + grain, d)
+        # Lip: pebbled, with a few small nubs of flash left from casting.
+        rim_grain = 0.16 * vnoise(Uu * ring(circ / 1.3), zone * 9 + z, ring(circ / 1.3), 73) + 0.07 * vnoise(
+            Uu * ring(circ / 0.5), zone * 23 + z, ring(circ / 0.5), 75
+        )
+        nubs = np.zeros_like(r)
+        for ang, pos, hgt, wid in ((1.9, 0.5, 1.1, 0.045), (4.4, 0.42, 0.7, 0.035), (5.6, 0.58, 0.5, 0.03), (0.5, 0.36, 0.45, 0.03)):
+            da = np.angle(np.exp(1j * (T - ang)))
+            nubs += hgt * np.exp(-((da / wid) ** 2) - ((zone - pos) / 0.11) ** 2)
+        d = np.where(rim, rim_grain + nubs, d)
+        # Inside: smooth pour marks only.
+        d = np.where(inside, 0.05 * vnoise(Uu * ring(circ / 6), z / 1.2, ring(circ / 6), 77), d)
+        # blend the three zones over a few rows so there is no step
+        r = r + nr * d
+        z = z + nz * d
+    x = LIP["cx"] + r * np.cos(T)
+    y = LIP["cy"] + r * np.sin(T)
+    m = len(rows)
+    V = np.stack([x, y, z], -1).reshape(-1, 3)
     idx = np.arange(m * n_around).reshape(m, n_around)
     a = idx[:-1, :]
     b = np.roll(idx, -1, axis=1)[:-1, :]
     c = np.roll(idx, -1, axis=1)[1:, :]
     e = idx[1:, :]
     Q = np.stack([a, b, c, e], -1).reshape(-1, 4)
-    # close the bottom ring (first profile row to last)
     Qb = np.stack([idx[-1], np.roll(idx[-1], -1), np.roll(idx[0], -1), idx[0]], -1)
-    return V, np.concatenate([Q, Qb])
+    inner = np.clip((zone - 0.35) / 0.4, 0, 1).reshape(-1)
+    return V, np.concatenate([Q, Qb]), inner
 
 
 def white_line(rows, segs, every):
@@ -151,3 +186,50 @@ def white_line(rows, segs, every):
     Q = np.stack([idx[:-1], np.roll(idx, -1, 1)[:-1], np.roll(idx, -1, 1)[1:], idx[1:]], -1).reshape(-1, 4)
     caps = [list(idx[0][::-1]), list(idx[-1])]
     return V, Q, caps
+
+
+BASE_Z = -58.3   # the wall's underside sits at about -59.3 round the opening
+BASE_THICK = 1.6
+
+
+def base_cap(cell_mm, detail=True):
+    """
+    Red plate that closes the open underside of the core for the web view.
+    It is NOT part of the CAD: the real core is open at the base. The plate
+    spans the opening (base_opening.npz, traced from the CAD) and runs 1.75 mm
+    into the wall, 1 mm above the wall's lowest edge, so its rim is buried.
+    """
+    import os
+
+    d = np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), "base_opening.npz"))
+    step = max(1, int(round(cell_mm / 0.25)))
+    mask = d["mask"][::step, ::step]
+    xs = d["x"][::step]
+    ys = d["y"][::step]
+    h, w = mask.shape
+    cells = mask[:-1, :-1] & mask[1:, :-1] & mask[:-1, 1:] & mask[1:, 1:]
+    used = np.zeros((h, w), bool)
+    used[:-1, :-1] |= cells
+    used[1:, :-1] |= cells
+    used[:-1, 1:] |= cells
+    used[1:, 1:] |= cells
+    index = -np.ones((h, w), np.int64)
+    n = int(used.sum())
+    index[used] = np.arange(n)
+    jj, ii = np.nonzero(used)
+    X = xs[ii]
+    Y = ys[jj]
+    bump = 0.0
+    if detail:
+        # faint pour texture so the plate is not a dead-flat mirror
+        bump = 0.10 * vnoise(X / 3.1 + 400, Y / 3.1 + 400, 1 << 20, 81) + 0.05 * vnoise(X / 0.9 + 400, Y / 0.9 + 400, 1 << 20, 83)
+    lower = np.stack([X, Y, BASE_Z - bump + 0 * X], -1)
+    upper = np.stack([X, Y, BASE_Z + BASE_THICK + 0 * X], -1)
+    cj, ci = np.nonzero(cells)
+    a = index[cj, ci]
+    b = index[cj, ci + 1]
+    c = index[cj + 1, ci + 1]
+    e = index[cj + 1, ci]
+    q_low = np.stack([a, e, c, b], -1)            # faces down
+    q_up = np.stack([a, b, c, e], -1) + n          # faces up, into the cavity
+    return np.concatenate([lower, upper]), np.concatenate([q_low, q_up])

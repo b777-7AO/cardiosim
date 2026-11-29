@@ -434,7 +434,7 @@ function Bounds({ half }: { half: THREE.Vector3 }) {
   }, [half]);
   return (
     <lineSegments geometry={geo}>
-      <lineBasicMaterial color="#7bb8e0" transparent opacity={0.7} toneMapped={false} />
+      <lineBasicMaterial color="#245A80" transparent opacity={0.55} toneMapped={false} />
     </lineSegments>
   );
 }
@@ -459,7 +459,7 @@ function Studio() {
       <directionalLight position={[0, 3, -5]} intensity={0.55} />
       {/* Procedural softbox studio: no HDR download. */}
       <Environment resolution={256} frames={1}>
-        <color attach="background" args={["#262a30"]} />
+        <color attach="background" args={["#7a8088"]} />
         <Lightformer form="rect" intensity={3.2} position={[-4, 4, 3]} scale={[6, 6, 1]} target={[0, 0, 0]} />
         <Lightformer form="rect" intensity={1.4} position={[5, 1, 2]} scale={[3, 7, 1]} target={[0, 0, 0]} />
         <Lightformer form="rect" intensity={1.8} position={[0, 6, -2]} scale={[8, 3, 1]} target={[0, 0, 0]} />
