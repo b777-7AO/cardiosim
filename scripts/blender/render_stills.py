@@ -60,11 +60,7 @@ _ramp.inputs["To Max"].default_value = 0.3
 _nt.links.new(_att.outputs["Fac"], _ramp.inputs["Value"])
 _nt.links.new(_ramp.outputs["Result"], _b.inputs["Roughness"])
 _b.inputs["Coat Weight"].default_value = 0.0
-cap = bpy.data.objects["cap_hi"]
-# The closing skin is an open sheet: random-walk subsurface renders it dark, Burley does not.
-red_skin = silicone("silicone_red_skin", (0.80, 0.012, 0.014, 1), 0.42, (5.0, 0.7, 0.35))
-red_skin.node_tree.nodes["Principled BSDF"].subsurface_method = "BURLEY"
-for ob, m in ((core, red), (vessel, vwhite), (line, white), (cap, red_skin)):
+for ob, m in ((core, red), (vessel, vwhite), (line, white)):
     ob.data.materials.clear()
     ob.data.materials.append(m)
 
@@ -139,7 +135,10 @@ def clear_lights():
 
 floor = None
 # the model stands on the lowest point of its closed base
-FLOOR_Z = min(v.co.z for v in bpy.data.objects["cap_hi"].data.vertices) - 0.05
+import numpy as _np
+_co = _np.empty(len(core.data.vertices) * 3, _np.float32)
+core.data.vertices.foreach_get("co", _co)
+FLOOR_Z = float(_co[2::3].min()) - 0.05
 
 
 def set_floor(on):

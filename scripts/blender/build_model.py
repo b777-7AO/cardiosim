@@ -83,9 +83,51 @@ Vv, Qv, tint_v = parts.vessel(1100, detail=True)
 vessel_hi = mesh_obj("vessel_hi", Vv, Qv, tint_v)
 Vl, Ql, caps = parts.white_line(rows, 28, 1)
 line_hi = mesh_obj("line_hi", Vl, list(Ql) + caps)
+# Close the underside: fuse the closing skin with the core into ONE surface.
+# Two crossing surfaces always leave a visible line, so the skin is given some
+# thickness, joined to the core and the whole body is re-meshed on a fine voxel
+# grid; the seam is then relaxed so the closure runs out of the rim smoothly.
 Vc, Qc = parts.base_cap(0.5, detail=True)
-cap_hi = mesh_obj("cap_hi", Vc, Qc, recalc=False)
-log("vessel", len(Qv), "quads; line", len(Ql), "; base plate", len(Qc))
+cap = mesh_obj("cap", Vc, Qc, recalc=False)
+sol = cap.modifiers.new("solid", "SOLIDIFY")
+sol.thickness = 3.2
+sol.offset = -1.0          # grows away from the outward (downward) normals: into the model
+only(cap)
+bpy.ops.object.modifier_apply(modifier="solid")
+only(cap, core)
+bpy.ops.object.join()
+core = bpy.context.active_object
+vox = core.modifiers.new("vox", "REMESH")
+vox.mode = "VOXEL"
+vox.voxel_size = opt("--voxel", 0.22)
+vox.use_smooth_shade = True
+only(core)
+bpy.ops.object.modifier_apply(modifier="vox")
+log("fused and re-meshed:", len(core.data.polygons), "faces")
+
+clo = np.load(os.path.join(HERE, "base_closure.npz"))
+nv = len(core.data.vertices)
+co = np.empty(nv * 3, np.float32)
+core.data.vertices.foreach_get("co", co)
+co = co.reshape(-1, 3)
+ix = np.clip(np.round((co[:, 0] - clo["x"][0]) / 0.25).astype(int), 0, len(clo["x"]) - 1)
+iy = np.clip(np.round((co[:, 1] - clo["y"][0]) / 0.25).astype(int), 0, len(clo["y"]) - 1)
+seam = clo["seam"][iy, ix]
+weight = np.clip(1 - seam / 4.5, 0, 1) * (co[:, 2] < -53)
+vg = core.vertex_groups.new(name="seam")
+for lo_w in (0.15, 0.35, 0.55, 0.75, 0.9):
+    sel = np.nonzero((weight >= lo_w) & (weight < lo_w + 0.2 + (lo_w == 0.9)))[0]
+    vg.add([int(i) for i in sel], float(min(1.0, lo_w + 0.1)), "REPLACE")
+sm = core.modifiers.new("relax", "SMOOTH")
+sm.factor = 0.5
+sm.iterations = 90
+sm.vertex_group = "seam"
+bpy.ops.object.modifier_apply(modifier="relax")
+core.data.materials.clear()
+for p in core.data.polygons:
+    p.use_smooth = True
+log("seam relaxed on", int((weight > 0.15).sum()), "vertices")
+log("vessel", len(Qv), "quads; line", len(Ql))
 
 m_red = flat_mat("red", RED, 0.5)
 m_white = flat_mat("white", WHITE, 0.62)
@@ -103,7 +145,6 @@ _nt.links.new(_mix.outputs["Result"], _nt.nodes["Principled BSDF"].inputs["Base 
 core.data.materials.append(m_red)
 vessel_hi.data.materials.append(m_white)
 line_hi.data.materials.append(m_white)
-cap_hi.data.materials.append(m_red)
 
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "heart-hi.blend"))
 log("saved heart-hi.blend")
@@ -119,7 +160,7 @@ bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
 bm.to_mesh(lo.data)
 bm.free()
 mod = lo.modifiers.new("dec", "DECIMATE")
-mod.ratio = TRIS / len(lo.data.polygons)
+mod.ratio = TRIS / sum(len(p.vertices) - 2 for p in lo.data.polygons)
 only(lo)
 bpy.ops.object.modifier_apply(modifier="dec")
 bpy.ops.object.mode_set(mode="EDIT")
@@ -137,9 +178,7 @@ line_lo = mesh_obj("line_lo", Vl2, list(Ql2) + caps2)
 hi_me = core.data
 hv = np.empty(len(hi_me.vertices) * 3, np.float32)
 hi_me.vertices.foreach_get("co", hv)
-hf = np.empty(len(hi_me.polygons) * 3, np.int32)
-hi_me.polygons.foreach_get("vertices", hf)
-bvh = BVHTree.FromPolygons([Vector(v) for v in hv.reshape(-1, 3)], [tuple(int(i) for i in f) for f in hf.reshape(-1, 3)])
+bvh = BVHTree.FromPolygons([Vector(v) for v in hv.reshape(-1, 3)], [tuple(p.vertices) for p in hi_me.polygons])
 rng = np.random.default_rng(4)
 inner = np.zeros(len(lo.data.polygons), bool)
 for p in lo.data.polygons:
@@ -199,12 +238,10 @@ cav = lo.data.attributes.new("cav", "INT", "FACE")
 cav.data.foreach_set("value", inner.astype(np.int32))
 unwrap(lo, ~inner, smooth=60)
 unwrap(lo, inner, smooth=60)
-Vc2, Qc2 = parts.base_cap(1.0, detail=False)
-cap_lo = mesh_obj("cap_lo", Vc2, Qc2, recalc=False)
-for o in (vessel_lo, line_lo, cap_lo):
+for o in (vessel_lo, line_lo):
     o.data.uv_layers.new(name="UVMap")
     unwrap(o)
-only(vessel_lo, line_lo, cap_lo, lo)
+only(vessel_lo, line_lo, lo)
 bpy.ops.object.join()
 lo = bpy.context.active_object
 only(lo)
@@ -270,7 +307,7 @@ def bake(kind, name, samples, colourspace, **kw):
     node.image = img
     nt.nodes.active = node
     scene.cycles.samples = samples
-    only(core, vessel_hi, line_hi, cap_hi, lo)
+    only(core, vessel_hi, line_hi, lo)
     bpy.ops.object.bake(type=kind, **kw)
     img.filepath_raw = os.path.join(OUT, name + ".png")
     img.file_format = "PNG"

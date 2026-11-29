@@ -284,7 +284,7 @@ export const detailViews: DetailView[] = [
 export const MODEL_GRAIN: { density: number; depth: number } | null = null;
 
 /** Path of the 3D model inside /public. Replace the file to swap the model. */
-export const MODEL_PATH = "/models/cardiosim-heart.glb?v=6"; // bump ?v= when the file changes, so browsers drop the cached copy
+export const MODEL_PATH = "/models/cardiosim-heart.glb?v=7"; // bump ?v= when the file changes, so browsers drop the cached copy
 
 /** Degrees to turn the raw model about its vertical axis so the front faces the viewer. */
 export const MODEL_YAW_DEG = 18;

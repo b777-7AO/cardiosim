@@ -10,10 +10,10 @@ import { Picture } from "./Picture";
  * trim that scripts/build-images.mjs prints. Recompute when heart-front changes.
  */
 const dots: Record<string, [number, number]> = {
-  "central-vessel": [48.1, 13.5],
-  "front-line": [66.1, 60.0],
-  "front-surface": [47.0, 73.5],
-  "top-vessel": [28.7, 11.3],
+  "central-vessel": [48.0, 13.5],
+  "front-line": [65.9, 59.7],
+  "front-surface": [46.9, 73.2],
+  "top-vessel": [28.8, 11.3],
 };
 
 export function PracticeAreas() {
