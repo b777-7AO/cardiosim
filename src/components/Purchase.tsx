@@ -67,11 +67,10 @@ export function Purchase() {
       <div className="frame grid items-center gap-x-8 gap-y-10 lg:grid-cols-12">
         <figure className="grid place-items-center rounded-2xl border border-line bg-surface p-6 lg:col-span-6">
           <Picture
-            name="heart-hero"
+            name="heart-front"
             alt="CardioSim Heart Suturing Practice Model, front view"
-            width={1024}
-            height={1024}
-            cutout
+            width={1200}
+            height={1200}
             className="h-auto w-full max-w-[30rem]"
           />
         </figure>

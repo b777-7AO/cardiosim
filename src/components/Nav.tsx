@@ -3,9 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useCart } from "@/lib/cart";
-import { setTheme, useTheme } from "@/lib/theme";
 import { Logo } from "./Logo";
-import { IconBag, IconClose, IconMenu, IconMoon, IconSun } from "./Icons";
+import { IconBag, IconClose, IconMenu } from "./Icons";
 
 const links = [
   { href: "/#product", label: "Product" },
@@ -18,8 +17,6 @@ export function Nav() {
   const { quantity, setOpen } = useCart();
   const [scrolled, setScrolled] = useState(false);
   const [menu, setMenu] = useState(false);
-  const theme = useTheme();
-  const other = theme === "dark" ? "light" : "dark";
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -54,17 +51,6 @@ export function Nav() {
           </ul>
 
           <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setTheme(other)}
-              aria-label={`Switch to ${other} theme`}
-              title={`Switch to ${other} theme`}
-              className="hidden size-9.5 place-items-center rounded-lg text-ink transition-colors hover:bg-paper sm:grid"
-            >
-              {/* Both icons are in the markup and CSS picks one, so the saved theme never flashes the wrong icon. */}
-              <IconSun className="only-dark" />
-              <IconMoon className="only-light" />
-            </button>
             <button
               type="button"
               onClick={() => setOpen(true)}
@@ -113,20 +99,6 @@ export function Nav() {
                 </Link>
               </li>
             ))}
-            {/* On phones the bar has no room for the switch, so it lives here. */}
-            <li className="border-t border-line sm:hidden">
-              <button
-                type="button"
-                onClick={() => setTheme(other)}
-                tabIndex={menu ? 0 : -1}
-                className="flex w-full items-center justify-between px-5 py-3.5 text-left text-[0.9375rem] text-ink"
-              >
-                <span className="only-dark">Light theme</span>
-                <span className="only-light">Dark theme</span>
-                <IconSun className="only-dark" />
-                <IconMoon className="only-light" />
-              </button>
-            </li>
           </ul>
         </div>
       </div>

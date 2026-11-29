@@ -49,8 +49,61 @@ export const specs: Spec[] = [
   { label: "Training context", value: "Outside the operating room: at home or in training settings" },
   { label: "Included items", value: null },
   { label: "Care / cleaning", value: null },
-  { label: "Dimensions", value: null },
+  { label: "Dimensions", value: "Red core: 133 × 135 × 131 mm (width × depth × height, from the CAD model)" },
   { label: "Weight", value: null },
+];
+
+/**
+ * Geometry of the red core, measured from its CAD file (binary STL, 1,806,940
+ * triangles, taken as millimetres). Every figure here was computed from that
+ * file: do not round differently or add figures that were not measured.
+ * The white vessel and the white line are separate parts and are not included.
+ */
+export type CadFact = { value: string; unit: string; label: string; note: string };
+
+export const cadFacts: CadFact[] = [
+  {
+    value: "133 × 135 × 131",
+    unit: "mm",
+    label: "Outer envelope",
+    note: "Width, depth and height of the red core: 132.99 × 135.41 × 130.73 mm.",
+  },
+  {
+    value: "3.0",
+    unit: "mm",
+    label: "Typical wall",
+    note: "The core is a hollow shell. Median wall thickness 3.04 mm; four fifths of the wall lies between 2.5 and 4.1 mm.",
+  },
+  {
+    value: "39.3",
+    unit: "mm",
+    label: "Top opening",
+    note: "Diameter of the round opening that holds the white vessel, with a raised lip all the way round.",
+  },
+  {
+    value: "78.5",
+    unit: "mm",
+    label: "Front groove",
+    note: "Length of the groove that carries the white line. It is about 2.5 mm wide.",
+  },
+  {
+    value: "≈ 30",
+    unit: "mm",
+    label: "Top vessel forms",
+    note: "The two closed red cylinders beside the opening measure about 29 and 31 mm across their top faces.",
+  },
+  {
+    value: "150",
+    unit: "cm³",
+    label: "Material volume",
+    note: "Volume of the red shell itself: 149.7 cm³.",
+  },
+  {
+    value: "1.8",
+    unit: "million",
+    label: "Surface triangles",
+    note: "The surface texture is modelled, not printed on: 1,806,940 triangles with a typical edge of 0.37 mm.",
+  },
 ];
 
 export const faqs: { q: string; a: string }[] = [
@@ -124,8 +177,8 @@ export const sutureMarkers: SutureMarker[] = [
     name: "White line on the front",
     kind: "Potential suturing zone",
     description: "A narrow white line set into the red silicone, running down the front right side.",
-    from: [20, 0],
-    aim: [0.33, -0.2, 0],
+    from: [8, 0],
+    aim: [0.27, -0.25, 0],
     validated: false,
   },
   {
@@ -170,7 +223,7 @@ export const detailViews: DetailView[] = [
     id: "full",
     label: "Full model",
     caption: "The complete model. Drag to turn it in any direction.",
-    yaw: -20,
+    yaw: 8,
     pitch: 8,
     zoom: 1,
     focus: [0, 0, 0],
@@ -215,7 +268,7 @@ export const detailViews: DetailView[] = [
     id: "areas",
     label: "Practice areas",
     caption: "Illustrative practice areas. Select a blue marker to read about it.",
-    yaw: -8,
+    yaw: 0,
     pitch: 14,
     zoom: 0.95,
     focus: [0, 0.1, 0],
@@ -228,19 +281,22 @@ export const detailViews: DetailView[] = [
  * world unit (the model is about 2 units across), `depth` the bump strength.
  * Set to null when the GLB already carries the real surface in its normal map.
  */
-export const MODEL_GRAIN: { density: number; depth: number } | null = { density: 24, depth: 0.007 };
+export const MODEL_GRAIN: { density: number; depth: number } | null = null;
 
 /** Path of the 3D model inside /public. Replace the file to swap the model. */
-export const MODEL_PATH = "/models/cardiosim-heart.glb?v=3"; // bump ?v= when the file changes, so browsers drop the cached copy
+export const MODEL_PATH = "/models/cardiosim-heart.glb?v=4"; // bump ?v= when the file changes, so browsers drop the cached copy
 
 /** Degrees to turn the raw model about its vertical axis so the front faces the viewer. */
-export const MODEL_YAW_DEG = 0;
+export const MODEL_YAW_DEG = 18;
 
 /**
  * Snaps the model texture to the product's two real colours. Set to null when
  * the GLB comes from a colour-accurate scan and should be shown as it is.
  */
-export const MODEL_RECOLOR: { red: string; white: string } | null = { red: "#e8101c", white: "#f4f1ec" };
+export const MODEL_RECOLOR: { red: string; white: string } | null = null;
+
+/** Strength of the model's baked normal map. 1 is the CAD surface as baked; a little more keeps the fine texture readable at page size. */
+export const MODEL_NORMAL_SCALE = 1.25;
 
 export const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 export const asset = (p: string) => `${basePath}${p}`;

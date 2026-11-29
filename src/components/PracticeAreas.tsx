@@ -5,13 +5,15 @@ import { Picture } from "./Picture";
 
 /**
  * Where each area sits on the front picture, in percent of the image.
- * Update these when the picture (public/images/heart-hero) is replaced.
+ * They are the model points in scripts/blender/render_stills.py projected through
+ * the render camera (creative/reference/cad/points.json), then mapped through the
+ * trim that scripts/build-images.mjs prints. Recompute when heart-front changes.
  */
 const dots: Record<string, [number, number]> = {
-  "central-vessel": [46, 17],
-  "front-line": [67, 62],
-  "front-surface": [41, 66],
-  "top-vessel": [25, 14],
+  "central-vessel": [47.9, 12.5],
+  "front-line": [66.5, 59.2],
+  "front-surface": [46.9, 73.1],
+  "top-vessel": [28.1, 9.1],
 };
 
 export function PracticeAreas() {
@@ -22,11 +24,10 @@ export function PracticeAreas() {
       <div className="frame grid items-center gap-x-8 gap-y-12 lg:grid-cols-12">
         <figure className="relative mx-auto w-full max-w-[34rem] lg:col-span-6">
           <Picture
-            name="heart-hero"
+            name="heart-front"
             alt="Front of the CardioSim model with four numbered practice areas"
-            width={1024}
-            height={1024}
-            cutout
+            width={1200}
+            height={1200}
             className="h-auto w-full"
           />
           {sutureMarkers.map((m, i) => {

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { TBC, contact, faqs, specs } from "@/config/site";
+import { TBC, cadFacts, contact, faqs, specs } from "@/config/site";
 import { Logo } from "./Logo";
 import { Picture } from "./Picture";
 
@@ -26,22 +26,22 @@ export function Intro() {
           <figure className="overflow-hidden rounded-2xl bg-paper">
             <Picture
               name="heart-presentation"
-              alt="CardioSim practice model standing on a white surface: red heart shape with a white central vessel"
-              width={1168}
-              height={880}
+              alt="CardioSim practice model on a dark surface: red heart-shaped core with a white central vessel and a white line"
+              width={1400}
+              height={1055}
               className="h-auto w-full"
             />
           </figure>
           <div className="mt-4 grid grid-cols-[1fr_auto] items-start gap-6">
             <p className="max-w-[24rem] text-[0.8125rem] leading-relaxed text-mute">
-              Studio visualisation based on photographs of the actual model.
+              Rendered from the CAD model of the red core, with the white vessel and white line added.
             </p>
             <figure className="-mt-10 w-32 overflow-hidden rounded-xl border-4 border-surface sm:-mt-12 sm:w-48">
               <Picture
                 name="heart-macro"
                 alt="Close-up of the red silicone surface with the white line on the front"
-                width={1168}
-                height={880}
+                width={1400}
+                height={1055}
                 className="aspect-[4/3] h-auto w-full object-cover"
               />
             </figure>
@@ -89,6 +89,42 @@ export function Specs() {
             </div>
           ))}
         </dl>
+      </div>
+    </section>
+  );
+}
+
+export function Geometry() {
+  return (
+    <section id="geometry" className="border-t border-line py-20 lg:py-32">
+      <div className="frame">
+        <div className="grid items-end gap-6 lg:grid-cols-12">
+          <h2 className="h-section lg:col-span-6">Measured from the CAD model.</h2>
+          <p className="lede lg:col-span-5 lg:col-start-8">
+            The 3D view on this page is built from the CAD file of the red core, not from a drawing of it. These figures
+            come from the same file.
+          </p>
+        </div>
+        <dl className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
+          {cadFacts.map((f, i) => (
+            <div key={f.label} className={`bg-surface p-6 lg:p-7 ${i === 0 ? "sm:col-span-2" : ""}`}>
+              <dt className="text-[0.75rem] font-medium uppercase tracking-[0.14em] text-accent">{f.label}</dt>
+              <dd className="mt-5">
+                <p className="flex flex-wrap items-baseline gap-x-2">
+                  <span className="text-[clamp(1.75rem,2.6vw,2.5rem)] font-medium leading-none tracking-[-0.035em] tabular-nums">
+                    {f.value}
+                  </span>
+                  <span className="text-[0.9375rem] text-mute">{f.unit}</span>
+                </p>
+                <p className="mt-4 text-[0.8125rem] leading-relaxed text-mute">{f.note}</p>
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-5 max-w-[44rem] text-[0.8125rem] leading-relaxed text-mute">
+          Figures describe the red core as modelled. The white vessel and the white line are separate parts and are not
+          included. Weight is not listed because it depends on the silicone used.
+        </p>
       </div>
     </section>
   );

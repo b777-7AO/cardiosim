@@ -72,7 +72,7 @@ export function CartDrawer() {
             <div className="flex-1 overflow-y-auto px-6">
               <div className="flex gap-4 border-b border-line py-6">
                 <div className="grid size-22 shrink-0 place-items-center rounded-xl bg-paper">
-                  <Picture name="heart-hero" alt="" width={1024} height={1024} cutout className="size-18 object-contain" lightClassName="mix-blend-multiply" />
+                  <Picture name="heart-front" alt="" width={1200} height={1200} className="size-18 object-contain" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="font-medium leading-snug tracking-[-0.01em]">{product.name}</p>

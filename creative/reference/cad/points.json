@@ -1,0 +1,92 @@
+{
+ "hero": {
+  "central-vessel": [
+   47.1,
+   28.8
+  ],
+  "front-line": [
+   50.7,
+   59.2
+  ],
+  "front-surface": [
+   36.2,
+   65.8
+  ],
+  "top-vessel": [
+   39.4,
+   25.6
+  ]
+ },
+ "macro": {
+  "central-vessel": [
+   32.7,
+   -47.3
+  ],
+  "front-line": [
+   35.5,
+   46.8
+  ],
+  "front-surface": [
+   -5.4,
+   71.2
+  ],
+  "top-vessel": [
+   18.9,
+   -44.7
+  ]
+ },
+ "back": {
+  "central-vessel": [
+   52.5,
+   28.1
+  ],
+  "front-line": [
+   47.0,
+   50.3
+  ],
+  "front-surface": [
+   59.1,
+   55.3
+  ],
+  "top-vessel": [
+   62.6,
+   27.8
+  ]
+ },
+ "presentation": {
+  "central-vessel": [
+   42.7,
+   23.1
+  ],
+  "front-line": [
+   56.5,
+   60.6
+  ],
+  "front-surface": [
+   45.9,
+   72.2
+  ],
+  "top-vessel": [
+   29.2,
+   20.8
+  ]
+ },
+ "top": {
+  "central-vessel": [
+   47.6,
+   50.0
+  ],
+  "front-line": [
+   62.2,
+   101.7
+  ],
+  "front-surface": [
+   43.5,
+   117.7
+  ],
+  "top-vessel": [
+   28.5,
+   33.7
+  ]
+ }
+}

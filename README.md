@@ -2,7 +2,23 @@
 
 Single-product website for the CardioSim heart suturing practice model: interactive 3D viewer, practice areas, product details, cart and checkout-ready architecture.
 
-The real product is the source of truth. Photographs of it are in `creative/product-photos/` (kept local, not committed); every picture and the 3D model on the site are derived from them.
+The real product is the source of truth. The 3D model and every picture on the site are built from the CAD file of the red core (`creative/models/stl/JulianTestHerz.stl`, kept local, not committed). The white vessel and the white line are not in that file: they are added in `scripts/blender/parts.py`, sized to the measured opening and groove and shaped after the product photographs in `creative/product-photos/` (also local).
+
+## Rebuilding the model and pictures
+
+Needs Blender 5.2 and the STL in place.
+
+```bash
+B=/Applications/Blender.app/Contents/MacOS/Blender
+$B -b -P scripts/blender/build_model.py -- --tris 180000 --size 4096   # assembly + baked normal, colour, occlusion
+python3 scripts/compose-textures.py                                   # base.png and orm.png
+$B -b creative/models/build/heart-lo.blend -P scripts/blender/export_glb.py
+node scripts/pack-model.mjs                                           # public/models/cardiosim-heart.glb (bump ?v= in site.ts)
+$B -b creative/models/build/heart-hi.blend -P scripts/blender/render_stills.py
+node scripts/build-images.mjs                                         # public/images
+```
+
+The figures in the "Measured from the CAD model" section (`cadFacts` in `site.ts`) were computed from the same STL, read as millimetres.
 
 Next.js (App Router, static export), TypeScript, Tailwind CSS, Three.js with React Three Fiber and Drei.
 
@@ -22,7 +38,7 @@ Everything unconfirmed lives in **`src/config/site.ts`** and renders as "To be c
 | Price, currency, availability, shipping note | `product` |
 | Support email, legal name, address | `contact` |
 | Live payment | `checkout.stripePaymentLink` |
-| Material grade, included items, care, dimensions, weight | `specs` |
+| Material grade, included items, care, weight | `specs` |
 | Practice areas (all marked illustrative until `validated: true`) | `sutureMarkers` |
 | Views in the 3D explorer | `detailViews` |
 | Dot positions on the practice-areas picture | `dots` in `src/components/PracticeAreas.tsx` |

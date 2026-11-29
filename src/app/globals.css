@@ -1,9 +1,6 @@
 @import "tailwindcss";
 
-/*
- * Two themes, one set of tokens. Dark is the default; the switch in the nav
- * sets data-theme on <html> and remembers the choice.
- */
+/* Colour tokens: one dark theme. */
 :root {
   color-scheme: dark;
   --surface: #000000;
@@ -20,27 +17,6 @@
   --accent: #7bb8e0;
   --backdrop: rgb(0 0 0 / 0.62);
 }
-:root[data-theme="light"] {
-  color-scheme: light;
-  --surface: #ffffff;
-  --raised: #ffffff;
-  --paper: #f8fafc;
-  --glow: #f1f4f7;
-  --ink: #17212b;
-  --ink-hover: #0d151c;
-  --mute: #66727f;
-  --line: #e7ecf1;
-  --line-strong: #cfd7df;
-  --dash: #b9c4ce;
-  --blue: #245a80;
-  --accent: #245a80;
-  --backdrop: rgb(23 33 43 / 0.28);
-}
-:root[data-theme="light"] .only-dark,
-:root:not([data-theme="light"]) .only-light {
-  display: none;
-}
-
 @theme inline {
   --color-white: #ffffff;
   --color-surface: var(--surface);

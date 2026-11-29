@@ -5,11 +5,10 @@
 /* eslint-disable react-hooks/immutability */
 
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
-import { useTheme } from "@/lib/theme";
 import { ContactShadows, Environment, Lightformer, useGLTF } from "@react-three/drei";
 import { Suspense, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
 import * as THREE from "three";
-import { MODEL_GRAIN, MODEL_PATH, MODEL_RECOLOR, MODEL_YAW_DEG, asset, sutureMarkers, type SutureMarker } from "@/config/site";
+import { MODEL_GRAIN, MODEL_NORMAL_SCALE, MODEL_PATH, MODEL_RECOLOR, MODEL_YAW_DEG, asset, sutureMarkers, type SutureMarker } from "@/config/site";
 
 /**
  * Interactive viewer for the CardioSim heart.
@@ -134,10 +133,16 @@ function Heart({
         map: src.map ?? null,
         color: src.map ? 0xffffff : src.color,
         normalMap: src.normalMap ?? null,
-        normalScale: new THREE.Vector2(1.6, 1.6),
-        roughness: 0.56,
+        normalScale: new THREE.Vector2(MODEL_NORMAL_SCALE, MODEL_NORMAL_SCALE),
+        // Occlusion (R) and roughness (G) share one texture in the model file.
+        aoMap: src.aoMap ?? null,
+        aoMapIntensity: 1,
+        roughnessMap: src.roughnessMap ?? null,
+        roughness: src.roughnessMap ? 1 : 0.56,
         metalness: 0,
         envMapIntensity: 0.55,
+        // The cavity is visible through the open base and the vessel.
+        side: THREE.DoubleSide,
       });
       mesh.castShadow = true;
       mesh.receiveShadow = true;
@@ -427,10 +432,9 @@ function Bounds({ half }: { half: THREE.Vector3 }) {
     box.dispose();
     return edges;
   }, [half]);
-  const dark = useTheme() === "dark";
   return (
     <lineSegments geometry={geo}>
-      <lineBasicMaterial color={dark ? "#7bb8e0" : "#245A80"} transparent opacity={dark ? 0.7 : 0.55} toneMapped={false} />
+      <lineBasicMaterial color="#7bb8e0" transparent opacity={0.7} toneMapped={false} />
     </lineSegments>
   );
 }
@@ -455,7 +459,7 @@ function Studio() {
       <directionalLight position={[0, 3, -5]} intensity={0.55} />
       {/* Procedural softbox studio: no HDR download. */}
       <Environment resolution={256} frames={1}>
-        <color attach="background" args={["#f1f3f5"]} />
+        <color attach="background" args={["#262a30"]} />
         <Lightformer form="rect" intensity={3.2} position={[-4, 4, 3]} scale={[6, 6, 1]} target={[0, 0, 0]} />
         <Lightformer form="rect" intensity={1.4} position={[5, 1, 2]} scale={[3, 7, 1]} target={[0, 0, 0]} />
         <Lightformer form="rect" intensity={1.8} position={[0, 6, -2]} scale={[8, 3, 1]} target={[0, 0, 0]} />
@@ -484,11 +488,11 @@ export default function HeartCanvas({
 }: Props) {
   // Mutable camera/rotation state, read every frame. Created once.
   const [rigState] = useState<Rig>(() => ({
-    yaw: -0.35,
+    yaw: 0.14,
     pitch: 0.06,
     zoom: 1,
     focus: new THREE.Vector3(),
-    tYaw: -0.35,
+    tYaw: 0.14,
     tPitch: 0.06,
     tZoom: 1,
     tFocus: new THREE.Vector3(),
@@ -527,7 +531,7 @@ export default function HeartCanvas({
     },
     reset() {
       const r = rig.current;
-      r.tYaw = r.yaw + Math.atan2(Math.sin(-0.35 - r.yaw), Math.cos(-0.35 - r.yaw));
+      r.tYaw = r.yaw + Math.atan2(Math.sin(0.14 - r.yaw), Math.cos(0.14 - r.yaw));
       r.tPitch = 0.06;
       r.tZoom = 1;
       r.tFocus.set(0, 0, 0);

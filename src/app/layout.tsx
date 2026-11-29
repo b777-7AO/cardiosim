@@ -5,7 +5,6 @@ import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Sections";
 import { asset } from "@/config/site";
 import { CartProvider } from "@/lib/cart";
-import { themeBootScript } from "@/lib/theme-boot";
 import "./globals.css";
 
 const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -29,10 +28,8 @@ export const viewport: Viewport = { themeColor: "#000000" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="dark" className={`${geist.variable} antialiased`} suppressHydrationWarning>
+    <html lang="en" className={`${geist.variable} antialiased`}>
       <body className="flex min-h-screen flex-col">
-        {/* Applies a saved light theme before the first paint. */}
-        <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
         <CartProvider>
           <a
             href="#main"

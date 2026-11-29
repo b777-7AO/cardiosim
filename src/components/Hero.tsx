@@ -54,14 +54,12 @@ export function Hero() {
             className="relative aspect-square max-h-[78svh] w-full lg:aspect-auto lg:h-[min(78svh,46rem)]"
             poster={
               <Picture
-                name="heart-hero"
-                alt="CardioSim practice model: red silicone heart shape with a white central vessel and a white line on the front"
-                width={1024}
-                height={1024}
+                name="heart-front"
+                alt="CardioSim practice model: red heart-shaped core with a white central vessel and a white line on the front"
+                width={1200}
+                height={1200}
                 eager
-                cutout
                 className="h-[86%] w-auto object-contain"
-                lightClassName="mix-blend-multiply"
               />
             }
           />

@@ -2,7 +2,7 @@ import { Explorer } from "@/components/Explorer";
 import { Hero } from "@/components/Hero";
 import { Purchase } from "@/components/Purchase";
 import { PracticeAreas } from "@/components/PracticeAreas";
-import { Faq, Intro, Specs } from "@/components/Sections";
+import { Faq, Geometry, Intro, Specs } from "@/components/Sections";
 
 export default function Home() {
   return (
@@ -11,6 +11,7 @@ export default function Home() {
       <Intro />
       <Explorer />
       <PracticeAreas />
+      <Geometry />
       <Specs />
       <Purchase />
       <Faq />
