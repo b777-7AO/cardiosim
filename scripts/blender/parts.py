@@ -188,22 +188,20 @@ def white_line(rows, segs, every):
     return V, Q, caps
 
 
-BASE_Z = -58.3   # the wall's underside sits at about -59.3 round the opening
-BASE_THICK = 1.6
-
-
 def base_cap(cell_mm, detail=True):
     """
-    Red plate that closes the open underside of the core for the web view.
-    It is NOT part of the CAD: the real core is open at the base. The plate
-    spans the opening (base_opening.npz, traced from the CAD) and runs 1.75 mm
-    into the wall, 1 mm above the wall's lowest edge, so its rim is buried.
+    Skin that closes the open underside of the core for the web view: a shallow
+    dome over the opening that runs on over the rim and dives into the wall.
+    Designed by make_base_closure.py (see there); NOT part of the CAD.
+    Returns (verts, quads); faces point down, out of the model.
     """
     import os
 
-    d = np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), "base_opening.npz"))
+    d = np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), "base_closure.npz"))
     step = max(1, int(round(cell_mm / 0.25)))
     mask = d["mask"][::step, ::step]
+    zs = d["z"][::step, ::step].astype(np.float64)
+    free = d["free"][::step, ::step].astype(np.float64)
     xs = d["x"][::step]
     ys = d["y"][::step]
     h, w = mask.shape
@@ -214,22 +212,26 @@ def base_cap(cell_mm, detail=True):
     used[:-1, 1:] |= cells
     used[1:, 1:] |= cells
     index = -np.ones((h, w), np.int64)
-    n = int(used.sum())
-    index[used] = np.arange(n)
+    index[used] = np.arange(int(used.sum()))
     jj, ii = np.nonzero(used)
-    X = xs[ii]
-    Y = ys[jj]
-    bump = 0.0
+    Xv = xs[ii]
+    Yv = ys[jj]
+    Z = zs[jj, ii]
     if detail:
-        # faint pour texture so the plate is not a dead-flat mirror
-        bump = 0.10 * vnoise(X / 3.1 + 400, Y / 3.1 + 400, 1 << 20, 81) + 0.05 * vnoise(X / 0.9 + 400, Y / 0.9 + 400, 1 << 20, 83)
-    lower = np.stack([X, Y, BASE_Z - bump + 0 * X], -1)
-    upper = np.stack([X, Y, BASE_Z + BASE_THICK + 0 * X], -1)
+        # Creased, leathery surface in the manner of the core: fine creases where
+        # two scales of noise cross zero, plus a pebbled grain.
+        P = 1 << 20
+        n1 = vnoise(Xv / 2.6 + 500, Yv / 2.6 + 500, P, 91)
+        n2 = vnoise(Xv / 1.1 + 500, Yv / 1.1 + 500, P, 93)
+        crease = -0.28 * np.exp(-((n1 / 0.045) ** 2)) - 0.14 * np.exp(-((n2 / 0.05) ** 2))
+        grain = 0.09 * vnoise(Xv / 0.6 + 500, Yv / 0.6 + 500, P, 95)
+        swell = 0.35 * vnoise(Xv / 9.0 + 500, Yv / 9.0 + 500, P, 97)
+        # creases cut inwards (up), nothing may push the skin into view at its buried edge
+        Z = Z - (crease + grain + swell) * free[jj, ii]
+    V = np.stack([Xv, Yv, Z], -1)
     cj, ci = np.nonzero(cells)
     a = index[cj, ci]
     b = index[cj, ci + 1]
     c = index[cj + 1, ci + 1]
     e = index[cj + 1, ci]
-    q_low = np.stack([a, e, c, b], -1)            # faces down
-    q_up = np.stack([a, b, c, e], -1) + n          # faces up, into the cavity
-    return np.concatenate([lower, upper]), np.concatenate([q_low, q_up])
+    return V, np.stack([a, e, c, b], -1)

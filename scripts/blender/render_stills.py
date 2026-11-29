@@ -61,7 +61,10 @@ _nt.links.new(_att.outputs["Fac"], _ramp.inputs["Value"])
 _nt.links.new(_ramp.outputs["Result"], _b.inputs["Roughness"])
 _b.inputs["Coat Weight"].default_value = 0.0
 cap = bpy.data.objects["cap_hi"]
-for ob, m in ((core, red), (vessel, vwhite), (line, white), (cap, red)):
+# The closing skin is an open sheet: random-walk subsurface renders it dark, Burley does not.
+red_skin = silicone("silicone_red_skin", (0.80, 0.012, 0.014, 1), 0.42, (5.0, 0.7, 0.35))
+red_skin.node_tree.nodes["Principled BSDF"].subsurface_method = "BURLEY"
+for ob, m in ((core, red), (vessel, vwhite), (line, white), (cap, red_skin)):
     ob.data.materials.clear()
     ob.data.materials.append(m)
 
@@ -135,12 +138,14 @@ def clear_lights():
 
 
 floor = None
+# the model stands on the lowest point of its closed base
+FLOOR_Z = min(v.co.z for v in bpy.data.objects["cap_hi"].data.vertices) - 0.05
 
 
 def set_floor(on):
     global floor
     if on and floor is None:
-        bpy.ops.mesh.primitive_plane_add(size=1600, location=(CENTRE.x, CENTRE.y, -60.27))
+        bpy.ops.mesh.primitive_plane_add(size=1600, location=(CENTRE.x, CENTRE.y, FLOOR_Z))
         floor = bpy.context.active_object
         m = bpy.data.materials.new("floor")
         m.use_nodes = True
@@ -168,6 +173,7 @@ STILLS = {
     "back": (170, 12, 445, (0, 0, 0), 85, (1600, 1600), True, False),
     "presentation": (-24, 9, 520, (18, 0, 2), 70, (1752, 1320), True, True),
     "macro": (22, 4, 250, (22, -30, -14), 100, (1752, 1320), True, False),
+    "below": (20, -52, 470, (0, 0, -6), 100, (1752, 1320), True, False),  # check of the closed base, not used on the site
     "top": (-6, 58, 470, (0, 10, 28), 100, (1752, 1320), True, False),
 }
 

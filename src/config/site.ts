@@ -284,7 +284,7 @@ export const detailViews: DetailView[] = [
 export const MODEL_GRAIN: { density: number; depth: number } | null = null;
 
 /** Path of the 3D model inside /public. Replace the file to swap the model. */
-export const MODEL_PATH = "/models/cardiosim-heart.glb?v=5"; // bump ?v= when the file changes, so browsers drop the cached copy
+export const MODEL_PATH = "/models/cardiosim-heart.glb?v=6"; // bump ?v= when the file changes, so browsers drop the cached copy
 
 /** Degrees to turn the raw model about its vertical axis so the front faces the viewer. */
 export const MODEL_YAW_DEG = 18;
@@ -296,7 +296,10 @@ export const MODEL_YAW_DEG = 18;
 export const MODEL_RECOLOR: { red: string; white: string } | null = null;
 
 /** Strength of the model's baked normal map. 1 is the CAD surface as baked; a little more keeps the fine texture readable at page size. */
-export const MODEL_NORMAL_SCALE = 1.25;
+export const MODEL_NORMAL_SCALE = 0.85;
+
+/** How much light the silicone gives back from inside (0 = opaque plastic). */
+export const MODEL_TRANSLUCENCY = 0.2;
 
 export const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 export const asset = (p: string) => `${basePath}${p}`;

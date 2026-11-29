@@ -18,7 +18,7 @@ ao = np.asarray(Image.open(f"{D}/ao.png").convert("L")).astype(np.float32) / 255
 fine = np.clip(ao / np.maximum(ndi.gaussian_filter(ao, 24), 1e-3), 0, 1.15)
 sat = (col.max(-1) - col.min(-1)) / np.maximum(col.max(-1), 1e-4)
 is_red = np.clip((sat - 0.3) / 0.3, 0, 1)
-shade = 0.70 + 0.30 * np.clip(fine, 0, 1) ** 1.6
+shade = 0.87 + 0.13 * np.clip(fine, 0, 1) ** 1.6
 # White silicone is translucent: its hollows stay light instead of going grey.
 shade = np.where(is_red > 0.5, shade, 0.9 + 0.1 * np.clip(fine, 0, 1))
 base = col * shade[..., None]

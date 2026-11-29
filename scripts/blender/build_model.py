@@ -199,7 +199,7 @@ cav = lo.data.attributes.new("cav", "INT", "FACE")
 cav.data.foreach_set("value", inner.astype(np.int32))
 unwrap(lo, ~inner, smooth=60)
 unwrap(lo, inner, smooth=60)
-Vc2, Qc2 = parts.base_cap(2.5, detail=False)
+Vc2, Qc2 = parts.base_cap(1.0, detail=False)
 cap_lo = mesh_obj("cap_lo", Vc2, Qc2, recalc=False)
 for o in (vessel_lo, line_lo, cap_lo):
     o.data.uv_layers.new(name="UVMap")

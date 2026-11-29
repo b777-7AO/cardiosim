@@ -8,7 +8,7 @@ import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber"
 import { ContactShadows, Environment, Lightformer, useGLTF } from "@react-three/drei";
 import { Suspense, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
 import * as THREE from "three";
-import { MODEL_GRAIN, MODEL_NORMAL_SCALE, MODEL_PATH, MODEL_RECOLOR, MODEL_YAW_DEG, asset, sutureMarkers, type SutureMarker } from "@/config/site";
+import { MODEL_GRAIN, MODEL_NORMAL_SCALE, MODEL_TRANSLUCENCY, MODEL_PATH, MODEL_RECOLOR, MODEL_YAW_DEG, asset, sutureMarkers, type SutureMarker } from "@/config/site";
 
 /**
  * Interactive viewer for the CardioSim heart.
@@ -136,11 +136,20 @@ function Heart({
         normalScale: new THREE.Vector2(MODEL_NORMAL_SCALE, MODEL_NORMAL_SCALE),
         // Occlusion (R) and roughness (G) share one texture in the model file.
         aoMap: src.aoMap ?? null,
-        aoMapIntensity: 1,
+        aoMapIntensity: 0.6,
         roughnessMap: src.roughnessMap ?? null,
         roughness: src.roughnessMap ? 1 : 0.56,
         metalness: 0,
-        envMapIntensity: 0.55,
+        envMapIntensity: 0.8,
+        // Silicone is translucent: light that enters comes back out in the
+        // material's own colour, so shadows never go black and edges glow.
+        // Emissive from the colour map stands in for that (shaped by the view
+        // angle in the shader patch below), a thin clearcoat for the soft sheen.
+        emissiveMap: src.map ?? null,
+        emissive: new THREE.Color(0xffffff),
+        emissiveIntensity: MODEL_TRANSLUCENCY,
+        clearcoat: 0.22,
+        clearcoatRoughness: 0.38,
         // The cavity is visible through the open base and the vessel.
         side: THREE.DoubleSide,
       });
@@ -155,6 +164,19 @@ function Heart({
       //    procedural bump so close-ups stay sharp at any zoom.
       const recolor = MODEL_RECOLOR && src.map ? MODEL_RECOLOR : null;
       const grain = MODEL_GRAIN;
+      if (!recolor && !grain) {
+        // Translucency reads strongest where the surface turns away from the viewer.
+        mat.onBeforeCompile = (shader) => {
+          shader.fragmentShader = shader.fragmentShader.replace(
+            "#include <emissivemap_fragment>",
+            `#include <emissivemap_fragment>
+            {
+              float csFacing = saturate(dot(normalize(vViewPosition), normal));
+              totalEmissiveRadiance *= 0.55 + 1.9 * pow(1.0 - csFacing, 2.2);
+            }`,
+          );
+        };
+      }
       if (recolor || grain) {
         const v3 = (hex: string) => {
           const c = new THREE.Color(hex);
@@ -446,7 +468,7 @@ function Studio() {
       {/* Key light casts soft shadows so ridges, stubs and the open top read as depth. */}
       <directionalLight
         position={[-3.2, 4.6, 4.2]}
-        intensity={1.55}
+        intensity={1.3}
         castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-bias={-0.0006}
@@ -459,7 +481,7 @@ function Studio() {
       <directionalLight position={[0, 3, -5]} intensity={0.55} />
       {/* Procedural softbox studio: no HDR download. */}
       <Environment resolution={256} frames={1}>
-        <color attach="background" args={["#7a8088"]} />
+        <color attach="background" args={["#aeb3ba"]} />
         <Lightformer form="rect" intensity={3.2} position={[-4, 4, 3]} scale={[6, 6, 1]} target={[0, 0, 0]} />
         <Lightformer form="rect" intensity={1.4} position={[5, 1, 2]} scale={[3, 7, 1]} target={[0, 0, 0]} />
         <Lightformer form="rect" intensity={1.8} position={[0, 6, -2]} scale={[8, 3, 1]} target={[0, 0, 0]} />

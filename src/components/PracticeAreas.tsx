@@ -11,9 +11,9 @@ import { Picture } from "./Picture";
  */
 const dots: Record<string, [number, number]> = {
   "central-vessel": [48.1, 13.5],
-  "front-line": [66.1, 60.1],
-  "front-surface": [47.0, 73.7],
-  "top-vessel": [28.7, 11.4],
+  "front-line": [66.1, 60.0],
+  "front-surface": [47.0, 73.5],
+  "top-vessel": [28.7, 11.3],
 };
 
 export function PracticeAreas() {
