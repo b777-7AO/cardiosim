@@ -24,8 +24,31 @@ const out = (n) => `${d}public/images/${n}`;
     .jpeg({ quality: 88 })
     .toFile(out("og.jpg"));
 }
+// The floor shadow in a still runs out of the frame. Fade everything that is
+// not the model itself (alpha below 1) to nothing towards the picture edges,
+// so the shadow ends softly instead of being cut by the frame.
+async function fadeShadow(file, margin = 0.2) {
+  const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { width: w, height: h } = info;
+  const ramp = (t) => {
+    const x = Math.min(1, Math.max(0, t / margin));
+    return x * x * (3 - 2 * x);
+  };
+  for (let y = 0; y < h; y++) {
+    const fy = Math.min(ramp(y / h), ramp((h - 1 - y) / h));
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4 + 3;
+      if (data[i] >= 250) continue;
+      const f = fy * Math.min(ramp(x / w), ramp((w - 1 - x) / w));
+      data[i] = Math.round(data[i] * f);
+    }
+  }
+  return sharp(data, { raw: { width: w, height: h, channels: 4 } }).png().toBuffer();
+}
+
 for (const n of ["presentation", "macro"]) {
-  const img = sharp(src(n)).flatten({ background: "#ffffff" }).resize(1400);
+  const input = n === "presentation" ? await fadeShadow(src(n)) : src(n);
+  const img = sharp(input).flatten({ background: "#ffffff" }).resize(1400);
   await img.clone().webp({ quality: 84 }).toFile(out(`heart-${n}.webp`));
   await img.clone().avif({ quality: 56 }).toFile(out(`heart-${n}.avif`));
 }
