@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { TBC, asset, checkout, formatPrice, product } from "@/config/site";
+import { TBC, checkout, formatPrice, product } from "@/config/site";
 import { useCart } from "@/lib/cart";
+import { Guarantee } from "./Guarantee";
 import { IconMinus, IconPlus } from "./Icons";
 import { Picture } from "./Picture";
 
@@ -76,7 +77,7 @@ export function Purchase() {
         </figure>
 
         <div className="lg:col-span-5 lg:col-start-8">
-          <h2 className="text-[clamp(1.75rem,2.5vw,2.25rem)] font-medium leading-[1.12] tracking-[-0.028em] text-balance">
+          <h2 className="font-display text-[clamp(1.875rem,2.7vw,2.5rem)] leading-[1.1] tracking-[-0.022em] text-balance">
             CardioSim Heart Suturing Practice Model
           </h2>
 
@@ -134,26 +135,7 @@ export function Purchase() {
         </div>
       </div>
 
-      {/* EU notice on the legal guarantee, shown with the purchase as the client's deck asks (Regulation (EU) 2025/1960). */}
-      <div className="frame mt-14 grid items-start gap-x-8 gap-y-6 border-t border-line pt-12 lg:grid-cols-12">
-        <div className="lg:col-span-5">
-          <h3 className="text-[1.25rem] font-medium tracking-[-0.02em]">Gesetzliche Gewährleistung</h3>
-          <p className="mt-3 max-w-[26rem] text-[0.9375rem] leading-relaxed text-mute">
-            Für Waren, die in der Europäischen Union verkauft werden, gilt eine gesetzliche Gewährleistung von
-            mindestens zwei Jahren. Die Hinweise der EU dazu finden Sie nebenstehend.
-          </p>
-        </div>
-        <figure className="lg:col-span-5 lg:col-start-7">
-          <img
-            src={asset("/images/gesetzliche-gewaehrleistung.png")}
-            alt="EU-Hinweis: Gesetzliche Gewährleistung. Mindestens zwei Jahre gesetzliche Gewährleistung der Vertragsmäßigkeit für Waren, die in der Europäischen Union verkauft werden."
-            width={941}
-            height={1297}
-            loading="lazy"
-            className="h-auto w-full max-w-[26rem] rounded-xl border border-line"
-          />
-        </figure>
-      </div>
+      <Guarantee />
     </section>
   );
 }

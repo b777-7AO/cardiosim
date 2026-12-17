@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist } from "next/font/google";
+import { Geist, Newsreader } from "next/font/google";
 import { CartDrawer, CheckoutDialog } from "@/components/Cart";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Sections";
@@ -8,6 +8,8 @@ import { CartProvider } from "@/lib/cart";
 import "./globals.css";
 
 const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+// headings: a quiet book serif, the voice of an instrument catalogue rather than of software
+const display = Newsreader({ variable: "--font-display", subsets: ["latin"], weight: ["400", "500"], style: ["normal"] });
 
 const description =
   "CardioSim ist ein Herzmodell aus Silikon für das Training von Bypass- und Herzklappenoperationen. In 3D ansehen und online bestellen.";
@@ -28,7 +30,7 @@ export const viewport: Viewport = { themeColor: "#ffffff" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="de" className={`${geist.variable} antialiased`}>
+    <html lang="de" className={`${geist.variable} ${display.variable} antialiased`}>
       <body className="flex min-h-screen flex-col">
         <CartProvider>
           <a

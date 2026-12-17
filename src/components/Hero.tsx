@@ -27,7 +27,7 @@ export function Hero() {
       />
       <div className="frame grid min-h-[100svh] items-center gap-x-8 pb-10 pt-28 lg:grid-cols-12 lg:pb-16 lg:pt-24">
         <div className="lg:col-span-6">
-          <h1 className="h-display rise text-balance !text-[clamp(2.5rem,4.3vw,4rem)]" style={{ "--i": 0 } as React.CSSProperties}>
+          <h1 className="h-display rise text-balance" style={{ "--i": 0 } as React.CSSProperties}>
             Chirurgische Präzision praxisnah trainieren.
           </h1>
           <p className="lede rise mt-6 max-w-[30rem]" style={{ "--i": 1 } as React.CSSProperties}>
