@@ -76,7 +76,7 @@ export function LazyHeart({ poster, eager = false, className, ...rest }: Props) 
       )}
       {!supported && !poster && (
         <p className="absolute inset-0 grid place-items-center px-6 text-center text-sm text-mute">
-          The 3D viewer needs WebGL, which is not available in this browser.
+          Die 3D-Ansicht benötigt WebGL, das in diesem Browser nicht verfügbar ist.
         </p>
       )}
     </div>

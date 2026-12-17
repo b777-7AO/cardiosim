@@ -26,36 +26,35 @@ export function Hero() {
         className="absolute inset-y-0 right-0 -z-10 w-full bg-[radial-gradient(60%_55%_at_70%_52%,var(--glow)_0%,var(--surface)_70%)] lg:w-[68%]"
       />
       <div className="frame grid min-h-[100svh] items-center gap-x-8 pb-10 pt-28 lg:grid-cols-12 lg:pb-16 lg:pt-24">
-        <div className="lg:col-span-5">
-          <p className="rise text-[0.75rem] font-medium uppercase tracking-[0.18em] text-accent" style={{ "--i": 0 } as React.CSSProperties}>
-            Cardiovascular suturing practice
-          </p>
-          <h1 className="h-display rise mt-5" style={{ "--i": 1 } as React.CSSProperties}>
-            Practice cardiac suturing with precision.
+        <div className="lg:col-span-6">
+          <h1 className="h-display rise text-balance !text-[clamp(2.5rem,4.3vw,4rem)]" style={{ "--i": 0 } as React.CSSProperties}>
+            Chirurgische Präzision praxisnah trainieren.
           </h1>
-          <p className="lede rise mt-6 max-w-[27rem]" style={{ "--i": 2 } as React.CSSProperties}>
-            A silicone heart training model designed for hands-on practice in a clean, accessible format.
+          <p className="lede rise mt-6 max-w-[30rem]" style={{ "--i": 1 } as React.CSSProperties}>
+            Ein Herzmodell aus Silikon für ein gezieltes Training von Bypass- und Herzklappenoperationen. Entwickelt für
+            die praktische Anwendung, die Verbesserung der Nahtpräzision und die kontinuierliche Weiterentwicklung
+            chirurgischer Skills für Studierende oder medizinisch Interessierte.
           </p>
-          <div className="rise mt-9 flex flex-wrap gap-3" style={{ "--i": 3 } as React.CSSProperties}>
+          <div className="rise mt-9 flex flex-wrap gap-3" style={{ "--i": 2 } as React.CSSProperties}>
             <Link href="#explorer" className="btn btn-ink">
-              Explore the Product
+              Produkt entdecken
             </Link>
             <Link href="#order" className="btn btn-line">
-              Buy Now
+              Jetzt kaufen
             </Link>
           </div>
         </div>
 
-        <div className="relative mt-6 lg:col-span-7 lg:mt-0">
+        <div className="relative mt-6 lg:col-span-6 lg:mt-0">
           <LazyHeart
             eager
-            label="Interactive 3D model of the CardioSim practice model. Drag or use the arrow keys to rotate."
+            label="Interaktives 3D-Modell des CardioSim Herzmodells. Ziehen oder die Pfeiltasten nutzen, um es zu drehen."
             scrollYaw={scrollYaw}
             className="relative aspect-square max-h-[78svh] w-full lg:aspect-auto lg:h-[min(78svh,46rem)]"
             poster={
               <Picture
                 name="heart-front"
-                alt="CardioSim practice model: red heart-shaped core with a white central vessel and a white line on the front"
+                alt="CardioSim Herzmodell: rotes Herzmodell mit weißer Aortenwurzel und weißer Koronararterie auf der Vorderseite"
                 width={1200}
                 height={1200}
                 eager
@@ -63,7 +62,6 @@ export function Hero() {
               />
             }
           />
-          <p className="mt-1 text-center text-[0.8125rem] text-mute">Drag to rotate. Zoom in the 3D view below.</p>
         </div>
       </div>
     </section>

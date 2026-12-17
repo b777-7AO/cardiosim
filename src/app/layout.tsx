@@ -10,11 +10,11 @@ import "./globals.css";
 const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 
 const description =
-  "CardioSim is a silicone heart training model for practising cardiac suturing outside the operating room. See it in 3D and order online.";
+  "CardioSim ist ein Herzmodell aus Silikon für das Training von Bypass- und Herzklappenoperationen. In 3D ansehen und online bestellen.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://b777-7ao.github.io"),
-  title: { default: "CardioSim: silicone heart model for suturing practice", template: "%s | CardioSim" },
+  title: { default: "CardioSim: Herzmodell aus Silikon für chirurgisches Training", template: "%s | CardioSim" },
   description,
   openGraph: {
     title: "CardioSim Heart Suturing Practice Model",
@@ -28,14 +28,14 @@ export const viewport: Viewport = { themeColor: "#ffffff" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${geist.variable} antialiased`}>
+    <html lang="de" className={`${geist.variable} antialiased`}>
       <body className="flex min-h-screen flex-col">
         <CartProvider>
           <a
             href="#main"
             className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-ink focus:px-4 focus:py-2 focus:text-surface"
           >
-            Skip to content
+            Zum Inhalt springen
           </a>
           <Nav />
           <main id="main" className="flex-1">

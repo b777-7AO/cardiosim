@@ -7,8 +7,8 @@ import { Logo } from "./Logo";
 import { IconBag, IconClose, IconMenu } from "./Icons";
 
 const links = [
-  { href: "/#product", label: "Product" },
-  { href: "/#explorer", label: "3D View" },
+  { href: "/#explorer", label: "3D-Ansicht" },
+  { href: "/#product", label: "Produkt" },
   { href: "/#details", label: "Details" },
   { href: "/#faq", label: "FAQ" },
 ];
@@ -32,8 +32,8 @@ export function Nav() {
           scrolled ? "border-line shadow-[0_8px_30px_-18px_rgb(23_33_43/0.35)]" : "border-transparent"
         }`}
       >
-        <nav aria-label="Primary" className="flex h-14 items-center justify-between gap-4 pl-4 pr-2.5 sm:pl-5">
-          <Link href="/" aria-label="CardioSim home" className="shrink-0">
+        <nav aria-label="Hauptnavigation" className="flex h-14 items-center justify-between gap-4 pl-4 pr-2.5 sm:pl-5">
+          <Link href="/" aria-label="CardioSim Startseite" className="shrink-0">
             <Logo size={26} />
           </Link>
 
@@ -54,7 +54,7 @@ export function Nav() {
             <button
               type="button"
               onClick={() => setOpen(true)}
-              aria-label={`Open cart, ${quantity} ${quantity === 1 ? "item" : "items"}`}
+              aria-label={`Warenkorb öffnen, ${quantity} Artikel`}
               className="relative grid size-9.5 place-items-center rounded-lg text-ink transition-colors hover:bg-paper"
             >
               <IconBag />
@@ -65,14 +65,14 @@ export function Nav() {
               )}
             </button>
             <Link href="/#order" className="btn btn-red btn-sm">
-              Buy Now
+              Jetzt kaufen
             </Link>
             <button
               type="button"
               className="grid size-9.5 place-items-center rounded-lg text-ink hover:bg-paper md:hidden"
               aria-expanded={menu}
               aria-controls="mobile-menu"
-              aria-label={menu ? "Close menu" : "Open menu"}
+              aria-label={menu ? "Menü schließen" : "Menü öffnen"}
               onClick={() => setMenu((m) => !m)}
             >
               {menu ? <IconClose /> : <IconMenu />}

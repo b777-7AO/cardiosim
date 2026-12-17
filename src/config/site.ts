@@ -1,10 +1,11 @@
 /**
  * Single source of truth for everything the CardioSim product team has to
- * confirm. A value of `null` renders as "To be confirmed" on the site.
+ * confirm. A value of `null` renders as "Wird ergänzt" on the site.
  * Nothing in here is invented: fill in a field only once it is verified.
+ * Copy follows the client's revision deck of December 2026 (German).
  */
 
-export const TBC = "To be confirmed";
+export const TBC = "Wird ergänzt";
 
 export const product = {
   name: "CardioSim Heart Suturing Practice Model",
@@ -17,13 +18,20 @@ export const product = {
   maxQuantity: 10,
   /** Shown under the buy box. null = not yet confirmed. */
   shippingNote: null as string | null,
+  /** Article number for the manufacturer information. null = not yet supplied. */
+  articleNumber: null as string | null,
 };
 
 export const contact = {
-  /** Product support address. null hides the mail link and shows TBC. */
+  /** Address the contact form writes to. null disables sending and shows the note. */
   supportEmail: null as string | null,
   companyLegalName: null as string | null,
   companyAddress: null as string | null,
+  phone: null as string | null,
+  legalForm: null as string | null,
+  representatives: null as string | null,
+  register: null as string | null,
+  vatId: null as string | null,
 };
 
 /**
@@ -41,117 +49,135 @@ export const checkout = {
 
 export type Spec = { label: string; value: string | null };
 
+/** Weight is left out until the client supplies it (their own note on the deck). */
 export const specs: Spec[] = [
-  { label: "Product name", value: product.name },
-  { label: "Material", value: "Silicone (grade to be confirmed)" },
-  { label: "Color", value: "Red body, white central vessel, white line on the front" },
-  { label: "Intended use", value: "Practising heart suturing and stitching technique" },
-  { label: "Training context", value: "Outside the operating room: at home or in training settings" },
-  { label: "Included items", value: null },
-  { label: "Care / cleaning", value: null },
-  { label: "Dimensions", value: "Red core: 133 × 135 × 131 mm (width × depth × height, from the CAD model)" },
-  { label: "Weight", value: null },
+  { label: "Produktname", value: product.name },
+  { label: "Farbe", value: "Rotes Herzmodell; weiße Aortenwurzel, Aortenklappenprothese und Koronararterienimitat" },
+  { label: "Verwendungszweck", value: "Training von Bypass- und Herzklappenoperationen für Studierende oder medizinisch Interessierte" },
+  { label: "Abmessungen", value: "Herzmodell ca. 13,3 × 13,5 × 13,1 cm (Breite × Tiefe × Höhe)" },
+  { label: "Lieferumfang", value: "1× Herzmodell, 3× Aortenwurzel, 3× Aortenklappe, 3× Koronararterienimitat" },
+  { label: "Wiederverwendbarkeit", value: "Die einzelnen Module können je nach Verschleiß durch den Nahtvorgang wiederverwendet werden." },
 ];
 
 /**
- * Geometry of the red core, measured from its CAD file (binary STL, 1,806,940
- * triangles, taken as millimetres). Every figure here was computed from that
- * file: do not round differently or add figures that were not measured.
- * The white vessel and the white line are separate parts and are not included.
+ * Geometry of the red heart model, measured from its CAD file (binary STL,
+ * 1,806,940 triangles, millimetres). Every figure was computed from that file
+ * and is shown rounded with "ca." at the client's request:
+ * envelope 132.99 x 135.41 x 130.73 mm, opening 39.3 mm, groove 78.5 mm,
+ * median wall 3.04 mm, enclosed volume 1,007 cm3 (slice fill along the height,
+ * 0.5 mm steps), silicone wall 149.7 cm3.
  */
-export type CadFact = { value: string; unit: string; label: string; note: string };
+export type CadFact = { value: string; unit: string; label: string; note: string; wide?: boolean };
 
 export const cadFacts: CadFact[] = [
   {
-    value: "133 × 135 × 131",
+    value: "ca. 13,3 × 13,5 × 13,1",
+    unit: "cm",
+    label: "Abmessungen",
+    note: "Breite, Tiefe und Höhe des Herzmodells.",
+    wide: true,
+  },
+  {
+    value: "3,0",
     unit: "mm",
-    label: "Outer envelope",
-    note: "Width, depth and height of the red core: 132.99 × 135.41 × 130.73 mm.",
+    label: "Wandstärke",
+    note: "Das Herzmodell ist als Hohlkörper ausgeführt. Die mediane Wandstärke beträgt 3,04 mm. 80 % der gemessenen Wandstärken liegen im Bereich zwischen 2,5 und 4,1 mm.",
   },
   {
-    value: "3.0",
-    unit: "mm",
-    label: "Typical wall",
-    note: "The core is a hollow shell. Median wall thickness 3.04 mm; four fifths of the wall lies between 2.5 and 4.1 mm.",
+    value: "ca. 3,9",
+    unit: "cm",
+    label: "Aortenwurzel",
+    note: "Durchmesser der Vorrichtung zur Positionierung der Aortenwurzel.",
   },
   {
-    value: "39.3",
-    unit: "mm",
-    label: "Top opening",
-    note: "Diameter of the round opening that holds the white vessel, with a raised lip all the way round.",
+    value: "ca. 7,8",
+    unit: "cm",
+    label: "LAD/RIVA",
+    note: "Länge der Vorrichtung zur Positionierung der LAD/RIVA. Die Breite beträgt ca. 2-3 mm.",
   },
   {
-    value: "78.5",
-    unit: "mm",
-    label: "Front groove",
-    note: "Length of the groove that carries the white line. It is about 2.5 mm wide.",
+    value: "ca. 1,0",
+    unit: "Liter",
+    label: "Volumen",
+    note: "Vom Herzmodell umschlossenes Volumen, aus dem CAD-Modell berechnet. Das Silikon der Wand selbst macht davon rund 150 cm³ aus.",
   },
   {
-    value: "≈ 30",
-    unit: "mm",
-    label: "Top vessel forms",
-    note: "The two closed red cylinders beside the opening measure about 29 and 31 mm across their top faces.",
-  },
-  {
-    value: "150",
-    unit: "cm³",
-    label: "Material volume",
-    note: "Volume of the red shell itself: 149.7 cm³.",
-  },
-  {
-    value: "1.8",
-    unit: "million",
-    label: "Surface triangles",
-    note: "The surface texture is modelled, not printed on: 1,806,940 triangles with a typical edge of 0.37 mm.",
+    value: "ca. 1.800.000",
+    unit: "Dreiecke",
+    label: "Oberflächenstruktur",
+    note: "Die Oberflächenstruktur wurde im 3D-Konstruktionsprogramm modelliert und mit einer detaillierten Textur versehen. Die resultierende Geometrie umfasst 1.806.940 Dreiecke mit einer typischen Kantenlänge von 0,37 mm.",
+    wide: true,
   },
 ];
 
-export const faqs: { q: string; a: string }[] = [
+export const faqs: { q: string; a: string; list?: string[]; after?: string }[] = [
   {
-    q: "Who is CardioSim designed for?",
-    a: "Doctors, medical students and healthcare professionals who want to practise heart suturing and stitching technique on a physical model.",
+    q: "Für wen ist CardioSim geeignet?",
+    a: "CardioSim richtet sich an Medizinstudierende sowie medizinisch Interessierte, die chirurgische Naht- und Anastomosentechniken für Bypass- und Herzklappenoperationen praxisnah trainieren und ihre operativen Fähigkeiten gezielt verbessern möchten.",
   },
   {
-    q: "Can it be used at home?",
-    a: "Yes. CardioSim is made for practice outside the operating room, at home or in a training setting.",
+    q: "Kann CardioSim auch zu Hause verwendet werden?",
+    a: "Ja. CardioSim ermöglicht das praktische Training unabhängig vom Operationssaal, sowohl zu Hause als auch in medizinischen Ausbildungs- und Trainingsumgebungen.",
   },
   {
-    q: "What kind of stitching practice is it intended for?",
-    a: "Hands-on suturing and stitching practice on a silicone heart model. The areas shown on this site are illustrative: a list of specific techniques will be published once it is confirmed.",
+    q: "Ist CardioSim eine anatomische Nachbildung des Herzens?",
+    a: "Nein. CardioSim ist ein vereinfachtes Trainingsmodell. Der Fokus liegt auf dem praktischen Üben chirurgischer Techniken, nicht auf einer vollständig anatomisch detailgetreuen Darstellung.",
   },
   {
-    q: "Is it an anatomical replica?",
-    a: "No. CardioSim is a simplified, heart-shaped training model. It is built for practising technique, not as a museum-grade anatomical reproduction.",
+    q: "Ist CardioSim wiederverwendbar?",
+    a: "Die einzelnen Module können abhängig von der Beanspruchung durch den Nahtvorgang mehrfach verwendet werden. Die tatsächliche Lebensdauer hängt vom Verschleiß des jeweiligen Moduls ab. Daher sind im Lieferumfang jeweils 3× Aortenwurzel, Aortenklappenprothese und Koronararterienimitat vorhanden.",
   },
   {
-    q: "Is it reusable?",
-    a: "How many practice sessions one model withstands has not been confirmed yet. The answer will be published with the final product details.",
+    q: "Was ist im Lieferumfang enthalten?",
+    a: "Der Lieferumfang umfasst:",
+    list: ["1 × Herzmodell", "3 × Aortenwurzel", "3 × Aortenklappenprothese", "3 × Koronararterienimitat"],
+    after: "Nicht im Lieferumfang enthalten: chirurgisches Nahtmaterial (Nahtfäden), chirurgische Nadeln und Nahtinstrumente (z. B. Nadelhalter).",
   },
   {
-    q: "What is included?",
-    a: "The CardioSim heart suturing practice model. Any further items are still to be confirmed and will be listed under product details.",
-  },
-  {
-    q: "How can I order or contact CardioSim?",
-    a: contact.supportEmail
-      ? `Order in the purchase section of this page. For questions, write to ${contact.supportEmail}.`
-      : "Ordering opens in the purchase section of this page once the price is confirmed. The contact address will be published on the contact page.",
+    q: "Wie kann ich CardioSim bestellen oder Kontakt aufnehmen?",
+    a: "CardioSim kann direkt über den Kaufbereich dieser Website bestellt werden. Bei Fragen, Anfragen oder weiteren Informationen finden Sie unsere Kontaktdaten auf der Kontaktseite.",
   },
 ];
 
 /**
- * Practice-area markers.
- *
- * Each marker is placed by casting a ray at the loaded model, so the points
- * stay on the surface even after the GLB is replaced:
- *   - `from`: direction the ray comes from, as [azimuth, elevation] in degrees
- *     (azimuth 0 = front, 90 = the viewer's right; elevation 90 = top)
- *   - `aim`: point the ray is aimed at, in units of the model's bounding box
- *     half-size, relative to its centre ([0,0,0] = centre, [0,1,0] = top)
- *
- * `validated: false` labels the marker "Illustrative practice area". Set it
- * to true only when the area and its use have been confirmed.
+ * The six parts the client names on the model, in their order and wording.
+ * `dot` is the position on the front picture in percent; parts that cannot be
+ * pointed at on that picture (they sit inside the aortic root) have none.
  */
+export type ModelPart = { name: string; text: string; dot?: [number, number] };
+
+export const modelParts: ModelPart[] = [
+  {
+    name: "Vorrichtung zur Positionierung der Aortenwurzel",
+    text: "Das Herzmodell verfügt über eine integrierte Vorrichtung zur präzisen Positionierung der Aortenwurzel.",
+    dot: [38.5, 17.5],
+  },
+  {
+    name: "Aortenwurzel",
+    text: "Die Aortenwurzel wird in die dafür vorgesehene Vorrichtung eingesetzt und dort stabil fixiert.",
+    dot: [48.0, 11.5],
+  },
+  {
+    name: "Anulus",
+    text: "Die Aortenwurzel verfügt über einen integrierten Anulus (Klappenring), an dem die Aortenklappenprothese eingenäht werden kann.",
+  },
+  {
+    name: "Aortenklappenprothese",
+    text: "Die Aortenklappenprothese simuliert eine biologische Herzklappenprothese. Sie verfügt über einen äußeren Stabilisationsring, der als Grundlage für die Nahtfixierung der Klappenprothese dient.",
+  },
+  {
+    name: "Vorrichtung zur Positionierung der LAD/RIVA",
+    text: "Das Herzmodell verfügt über eine speziell vorgesehene Aussparung zur Positionierung der LAD/RIVA (Ramus interventricularis anterior, auch Left Anterior Descending Artery).",
+    dot: [63.2, 43.0],
+  },
+  {
+    name: "LAD/RIVA (Koronararterie)",
+    text: "An die LAD/RIVA können Gefäßanastomosen mit den im Lieferumfang enthaltenen Gefäßimitaten chirurgisch angelegt und geübt werden.",
+    dot: [66.4, 64.0],
+  },
+];
+
+/** The 3D view no longer shows markers; the type stays for the viewer code. */
 export type SutureMarker = {
   id: string;
   name: string;
@@ -162,44 +188,7 @@ export type SutureMarker = {
   validated: boolean;
 };
 
-export const sutureMarkers: SutureMarker[] = [
-  {
-    id: "central-vessel",
-    name: "Central white vessel",
-    kind: "Potential suturing zone",
-    description: "The open white cylinder at the top centre of the model, with a free rim all the way round.",
-    from: [-4, 12],
-    aim: [-0.03, 0.74, 0],
-    validated: false,
-  },
-  {
-    id: "front-line",
-    name: "White line on the front",
-    kind: "Potential suturing zone",
-    description: "A narrow white line set into the red silicone, running down the front right side.",
-    from: [8, 0],
-    aim: [0.27, -0.25, 0],
-    validated: false,
-  },
-  {
-    id: "front-surface",
-    name: "Front surface",
-    kind: "Training surface",
-    description: "The broad, textured front wall of the model below the diagonal ridge.",
-    from: [-10, -5],
-    aim: [-0.15, -0.3, 0],
-    validated: false,
-  },
-  {
-    id: "top-vessel",
-    name: "Top vessel form",
-    kind: "Illustrative practice area",
-    description: "One of the rounded red cylinders that rise from the top of the model beside the white vessel.",
-    from: [-20, 30],
-    aim: [-0.55, 0.7, 0],
-    validated: false,
-  },
-];
+export const sutureMarkers: SutureMarker[] = [];
 
 /**
  * Views for the 3D explorer.
@@ -305,5 +294,5 @@ export const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 export const asset = (p: string) => `${basePath}${p}`;
 
 export function formatPrice(minor: number) {
-  return new Intl.NumberFormat("en-IE", { style: "currency", currency: product.currency }).format(minor / 100);
+  return new Intl.NumberFormat("de-DE", { style: "currency", currency: product.currency }).format(minor / 100);
 }
